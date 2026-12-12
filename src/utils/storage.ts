@@ -53,6 +53,7 @@ export function saveCustomCards(cards: QuizQuestion[]): void {
 }
 
 const DEFAULT_PREFS: UserPrefs = {
+  subjectId: 'pembeds',
   deckId: 'all',
   formatFilter: 'all',
   shuffle: false,
@@ -64,6 +65,7 @@ export function loadPrefs(): UserPrefs {
   try {
     const parsed = JSON.parse(raw) as Partial<UserPrefs>;
     return {
+      subjectId: parsed.subjectId ?? DEFAULT_PREFS.subjectId,
       deckId: parsed.deckId ?? DEFAULT_PREFS.deckId,
       formatFilter: parsed.formatFilter ?? DEFAULT_PREFS.formatFilter,
       shuffle: typeof parsed.shuffle === 'boolean' ? parsed.shuffle : DEFAULT_PREFS.shuffle,

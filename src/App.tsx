@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCcw, AlertCircle, Plus } from 'lucide-react';
-import { DECKS, PEMBEDS_QUESTIONS } from './data/pembedsQuestions';
+import { DEFAULT_SUBJECT_ID, SUBJECTS, getSubjectById } from './data/subjects';
 import type {
   CardProgress,
   DeckFilterId,
@@ -55,6 +55,11 @@ export default function App() {
   const [progress, setProgress] = useState<Record<string, CardProgress>>(() => loadProgress());
 
   const initialPrefs = useMemo(() => loadPrefs(), []);
+  const [activeSubjectId, setActiveSubjectId] = useState<string>(() => {
+    return SUBJECTS.some((s) => s.id === initialPrefs.subjectId)
+      ? initialPrefs.subjectId
+      : DEFAULT_SUBJECT_ID;
+  });
   const [activeDeck, setActiveDeck] = useState<DeckFilterId>(initialPrefs.deckId);
   const [formatFilter, setFormatFilter] = useState<'all' | QuestionType>(initialPrefs.formatFilter);
   const [shuffle, setShuffle] = useState<boolean>(initialPrefs.shuffle);
@@ -73,10 +78,30 @@ export default function App() {
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const allQuestions = useMemo(
-    () => [...PEMBEDS_QUESTIONS, ...customCards],
-    [customCards]
+  const activeSubject = useMemo(() => getSubjectById(activeSubjectId), [activeSubjectId]);
+
+  const subjectCustomCards = useMemo(
+    () => customCards.filter((c) => (c.subjectId ?? DEFAULT_SUBJECT_ID) === activeSubject.id),
+    [customCards, activeSubject.id]
   );
+
+  const allQuestions = useMemo(
+    () => [...activeSubject.questions, ...subjectCustomCards],
+    [activeSubject.questions, subjectCustomCards]
+  );
+
+  const subjectStats = useMemo(() => {
+    const stats: Record<string, { total: number; mastered: number }> = {};
+    for (const s of SUBJECTS) {
+      const sCustom = customCards.filter((c) => (c.subjectId ?? DEFAULT_SUBJECT_ID) === s.id);
+      const combined = [...s.questions, ...sCustom];
+      stats[s.id] = {
+        total: combined.length,
+        mastered: combined.filter((q) => progress[q.id]?.status === 'correct').length,
+      };
+    }
+    return stats;
+  }, [customCards, progress]);
 
   const questionMap = useMemo(() => {
     const map = new Map<string, QuizQuestion>();
@@ -88,24 +113,28 @@ export default function App() {
 
   // Persist prefs
   useEffect(() => {
-    savePrefs({ deckId: activeDeck, formatFilter, shuffle });
-  }, [activeDeck, formatFilter, shuffle]);
+    savePrefs({
+      subjectId: activeSubject.id,
+      deckId: activeDeck,
+      formatFilter,
+      shuffle,
+    });
+  }, [activeSubject.id, activeDeck, formatFilter, shuffle]);
 
   const deckCounts = useMemo(() => {
     const counts: Record<DeckFilterId, number> = {
       all: allQuestions.length,
-      'week-1': 0,
-      'week-2': 0,
-      'week-3': 0,
-      'week-4-5': 0,
-      'week-6': 0,
-      custom: 0,
     };
+    for (const d of activeSubject.decks) {
+      if (d.id !== 'all') {
+        counts[d.id] = 0;
+      }
+    }
     for (const q of allQuestions) {
       counts[q.deckId] = (counts[q.deckId] ?? 0) + 1;
     }
     return counts;
-  }, [allQuestions]);
+  }, [allQuestions, activeSubject.decks]);
 
   const filteredQuestions = useMemo(() => {
     return allQuestions.filter((q) => {
@@ -152,7 +181,7 @@ export default function App() {
     setRetrySlots(new Set());
     setIsDeckCompleted(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeDeck, formatFilter, shuffle, missedOnly, customCards.length]);
+  }, [activeSubject.id, activeDeck, formatFilter, shuffle, missedOnly, subjectCustomCards.length]);
 
   const queueQuestions = useMemo(
     () => queue.map((id) => questionMap.get(id)).filter((q): q is QuizQuestion => Boolean(q)),
@@ -171,9 +200,12 @@ export default function App() {
     [allQuestions, progress]
   );
 
-  const deckLabelFor = useCallback((deckId: QuizQuestion['deckId']) => {
-    return DECKS.find((d) => d.id === deckId)?.shortLabel ?? deckId;
-  }, []);
+  const deckLabelFor = useCallback(
+    (deckId: QuizQuestion['deckId']) => {
+      return activeSubject.decks.find((d) => d.id === deckId)?.shortLabel ?? deckId;
+    },
+    [activeSubject.decks]
+  );
 
   const recordOutcome = useCallback(
     (questionId: string, isCorrect: boolean, slotIndex: number) => {
@@ -415,8 +447,8 @@ export default function App() {
   }, []);
 
   const activeDeckShortLabel = useMemo(
-    () => DECKS.find((d) => d.id === activeDeck)?.shortLabel ?? 'All',
-    [activeDeck]
+    () => activeSubject.decks.find((d) => d.id === activeDeck)?.shortLabel ?? 'All',
+    [activeSubject.decks, activeDeck]
   );
 
   const activeFormatLabel = useMemo(() => {
@@ -429,6 +461,7 @@ export default function App() {
   return (
     <div className="min-h-dvh flex flex-col paper-bg">
       <Header
+        subjectCode={activeSubject.code}
         onToggleSidebar={handleToggleSidebar}
         onOpenNewCard={() => {
           setEditingCard(null);
@@ -445,7 +478,15 @@ export default function App() {
           isDesktopOpen={isDesktopSidebarOpen}
           isMobileOpen={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
-          decks={DECKS}
+          subjects={SUBJECTS}
+          activeSubjectId={activeSubject.id}
+          subjectStats={subjectStats}
+          onSelectSubject={(id) => {
+            setActiveSubjectId(id);
+            setActiveDeck('all');
+            setMissedOnly(false);
+          }}
+          decks={activeSubject.decks}
           deckCounts={deckCounts}
           activeDeck={activeDeck}
           onSelectDeck={(id) => {
@@ -466,11 +507,11 @@ export default function App() {
           }}
         />
 
-        <main className="flex-1 min-w-0 px-4 pt-5 sm:pt-8 pb-28 sm:pb-12">
+        <main className="flex-1 min-w-0 px-2.5 sm:px-4 pt-3 sm:pt-8 pb-20 sm:pb-12">
           <div className="max-w-2xl mx-auto">
         {queueQuestions.length === 0 ? (
-          <div className="sketch-card p-8 text-center space-y-4">
-            <p className="font-hand text-xl text-[var(--ink)]">
+          <div className="sketch-card p-5 sm:p-8 text-center space-y-3 sm:space-y-4">
+            <p className="font-hand text-lg sm:text-xl text-[var(--ink)]">
               {activeDeck === 'custom'
                 ? 'No custom cards yet.'
                 : missedOnly
@@ -485,9 +526,9 @@ export default function App() {
                     setEditingCard(null);
                     setIsEditorOpen(true);
                   }}
-                  className="h-10 px-4 sketch-pill sketch-btn bg-blue-600 text-white font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 sm:h-10 px-3.5 sm:px-4 sketch-pill sketch-btn bg-blue-600 text-white font-hand text-sm sm:text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Create Custom Card
                 </button>
               )}
@@ -498,7 +539,7 @@ export default function App() {
                     setMissedOnly(false);
                     setFormatFilter('all');
                   }}
-                  className="h-10 px-4 sketch-pill sketch-btn bg-[var(--paper)] text-[var(--ink)] font-hand text-base cursor-pointer"
+                  className="h-9 sm:h-10 px-3.5 sm:px-4 sketch-pill sketch-btn bg-[var(--paper)] text-[var(--ink)] font-hand text-sm sm:text-base cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -506,29 +547,29 @@ export default function App() {
             </div>
           </div>
         ) : isDeckCompleted ? (
-          <div className="relative animate-card-enter pt-2.5">
-            <DoodleTape className="w-24 h-6 mx-auto -mb-3 relative z-10" />
-            <div className="sketch-card p-6 sm:p-8 text-center space-y-5">
-              <div className="w-16 h-16 sketch-pill bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center mx-auto">
-                <DoodleRobot className="w-11 h-11" />
+          <div className="relative animate-card-enter pt-1.5 sm:pt-2.5">
+            <DoodleTape className="w-16 h-4 sm:w-24 sm:h-6 mx-auto -mb-2 sm:-mb-3 relative z-10" />
+            <div className="sketch-card p-4 sm:p-8 text-center space-y-3.5 sm:space-y-5">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 sketch-pill bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center mx-auto">
+                <DoodleRobot className="w-8 h-8 sm:w-11 sm:h-11" />
               </div>
               <div className="space-y-1">
-                <h2 className="font-hand text-3xl font-bold text-[var(--ink)]">
+                <h2 className="font-hand text-2xl sm:text-3xl font-bold text-[var(--ink)]">
                   Deck Complete!
                 </h2>
-                <p className="text-sm text-[var(--ink-muted)]">
+                <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
                   You&apos;ve gone through {queueQuestions.length} cards in{' '}
-                  {DECKS.find((d) => d.id === activeDeck)?.label}.
+                  {activeSubject.decks.find((d) => d.id === activeDeck)?.label ?? activeSubject.name}.
                 </p>
               </div>
 
-              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+              <div className="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap">
                 <button
                   type="button"
                   onClick={rebuildQueue}
-                  className="h-11 px-5 sketch-pill sketch-btn bg-blue-600 hover:bg-blue-700 text-white font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 sm:h-11 px-4 sm:px-5 sketch-pill sketch-btn bg-blue-600 hover:bg-blue-700 text-white font-hand text-sm sm:text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Study Again
                 </button>
 
@@ -536,9 +577,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setMissedOnly(true)}
-                    className="h-11 px-5 sketch-pill sketch-btn bg-[#FEF08A] text-[var(--ink)] font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 sm:h-11 px-4 sm:px-5 sketch-pill sketch-btn bg-[#FEF08A] text-[var(--ink)] font-hand text-sm sm:text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <AlertCircle className="w-4 h-4" />
+                    <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     Review Missed ({missedCountInScope})
                   </button>
                 )}
@@ -547,7 +588,7 @@ export default function App() {
           </div>
         ) : currentQuestion ? (
           <>
-            <div className="flex items-stretch gap-2.5 sm:gap-4">
+            <div className="flex items-stretch gap-1.5 sm:gap-4">
               <div className="flex-1 min-w-0">
                 <QuestionCard
                   key={`${currentQuestion.id}-${currentIndex}`}
@@ -651,13 +692,17 @@ export default function App() {
         isOpen={isAiOpen}
         onClose={() => setIsAiOpen(false)}
         question={currentQuestion}
-        deckLabel={currentQuestion ? deckLabelFor(currentQuestion.deckId) : 'PEMBEDS'}
+        subjectLabel={`${activeSubject.code} (${activeSubject.name})`}
+        subjectDescription={activeSubject.description}
+        deckLabel={currentQuestion ? deckLabelFor(currentQuestion.deckId) : activeSubject.code}
         isAnswered={currentAttempt.isChecked}
         userAnswerSummary={userAnswerSummary}
       />
 
       <CardEditorModal
         isOpen={isEditorOpen}
+        subjectId={activeSubject.id}
+        decks={activeSubject.decks}
         initialCard={editingCard}
         onClose={() => setIsEditorOpen(false)}
         onSave={handleSaveCustomCard}
