@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-hand: "Patrick Hand", ui-sans-serif, system-ui, sans-serif;
+  --font-doodle: "Caveat", cursive, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --paper: #F9F4E8;
+  --card: #FFFDF8;
+  --card-alt: #F4EDE0;
+  --ink: #262320;
+  --ink-muted: #6E665C;
+  --border-ink: #2B2723;
+  --shadow-ink: #2B2723;
+  --highlighter: #FEF08A;
+  --tape: rgba(244, 224, 155, 0.72);
+  --dot-color: rgba(82, 74, 62, 0.2);
+  --rule-color: rgba(96, 130, 182, 0.14);
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .paper-bg {
+    background-color: var(--paper);
+    background-image: radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+    background-size: 20px 20px;
+  }
+
+  .ruled-paper {
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 29px,
+      var(--rule-color) 30px
+    );
+  }
+
+  .sketch-card {
+    background-color: var(--card);
+    border: 2px solid var(--border-ink);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+
+  .sketch-card-alt {
+    background-color: var(--card);
+    border: 2px solid var(--border-ink);
+    border-radius: 18px 235px 16px 245px / 245px 14px 235px 16px;
+    box-shadow: 3px 3px 0px var(--shadow-ink);
+  }
+
+  .sketch-pill {
+    border: 1.75px solid var(--border-ink);
+    border-radius: 255px 25px 225px 25px / 25px 225px 25px 255px;
+  }
+
+  .sketch-btn {
+    box-shadow: 2.5px 2.5px 0px var(--shadow-ink);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+  .sketch-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0px var(--shadow-ink);
+  }
+  .sketch-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--shadow-ink);
+  }
+
+  .sketch-input {
+    border: 2px solid var(--border-ink);
+    border-radius: 14px 225px 14px 235px / 235px 14px 225px 14px;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  .marker-highlight {
+    background: linear-gradient(
+      104deg,
+      transparent 1%,
+      var(--highlighter) 3%,
+      var(--highlighter) 96%,
+      transparent 99%
+    );
+    padding: 0.05em 0.35em;
+    border-radius: 6px;
+  }
+
+  .pencil-hatch {
+    background-color: #2563EB;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.28),
+      rgba(255, 255, 255, 0.28) 4px,
+      transparent 4px,
+      transparent 8px
+    );
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-0.4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-card-enter {
+  animation: cardEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-fade-in {
+  animation: fadeIn 150ms ease-out;
+}

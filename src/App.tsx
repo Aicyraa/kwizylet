@@ -1,0 +1,667 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RotateCcw, AlertCircle, Plus } from 'lucide-react';
+import { DECKS, PEMBEDS_QUESTIONS } from './data/pembedsQuestions';
+import type {
+  CardProgress,
+  DeckFilterId,
+  QuestionType,
+  QuizQuestion,
+} from './types/quiz';
+import {
+  loadCustomCards,
+  loadPrefs,
+  loadProgress,
+  saveCustomCards,
+  savePrefs,
+  saveProgress,
+} from './utils/storage';
+import { gradeEnumeration, gradeIdentification } from './utils/grading';
+import { Header } from './components/Header';
+import { DeckSidebar } from './components/DeckSidebar';
+import { QuestionCard, type QuestionAttemptState } from './components/QuestionCard';
+import { BottomNav } from './components/BottomNav';
+import { QuestionNavigator } from './components/QuestionNavigator';
+import { AiTutorDrawer } from './components/AiTutorDrawer';
+import { CardEditorModal } from './components/CardEditorModal';
+import { CardProgressRail } from './components/CardProgressRail';
+import { DoodleRobot, DoodleTape } from './components/DoodleAccents';
+
+function createInitialAttempt(question?: QuizQuestion): QuestionAttemptState {
+  const enumCount =
+    question?.type === 'enumeration'
+      ? question.requiredCount ?? question.items?.length ?? 3
+      : 0;
+  return {
+    isChecked: false,
+    isCorrect: false,
+    selectedChoiceIndex: null,
+    idInput: '',
+    enumInputs: Array.from({ length: enumCount }, () => ''),
+    enumResult: null,
+  };
+}
+
+function shuffleIds(ids: string[]): string[] {
+  const arr = [...ids];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export default function App() {
+  const [customCards, setCustomCards] = useState<QuizQuestion[]>(() => loadCustomCards());
+  const [progress, setProgress] = useState<Record<string, CardProgress>>(() => loadProgress());
+
+  const initialPrefs = useMemo(() => loadPrefs(), []);
+  const [activeDeck, setActiveDeck] = useState<DeckFilterId>(initialPrefs.deckId);
+  const [formatFilter, setFormatFilter] = useState<'all' | QuestionType>(initialPrefs.formatFilter);
+  const [shuffle, setShuffle] = useState<boolean>(initialPrefs.shuffle);
+  const [missedOnly, setMissedOnly] = useState<boolean>(false);
+
+  const [queue, setQueue] = useState<string[]>([]);
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [attemptsBySlot, setAttemptsBySlot] = useState<Record<number, QuestionAttemptState>>({});
+  const [retrySlots, setRetrySlots] = useState<Set<number>>(() => new Set());
+  const [isDeckCompleted, setIsDeckCompleted] = useState<boolean>(false);
+
+  const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<QuizQuestion | null>(null);
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const allQuestions = useMemo(
+    () => [...PEMBEDS_QUESTIONS, ...customCards],
+    [customCards]
+  );
+
+  const questionMap = useMemo(() => {
+    const map = new Map<string, QuizQuestion>();
+    for (const q of allQuestions) {
+      map.set(q.id, q);
+    }
+    return map;
+  }, [allQuestions]);
+
+  // Persist prefs
+  useEffect(() => {
+    savePrefs({ deckId: activeDeck, formatFilter, shuffle });
+  }, [activeDeck, formatFilter, shuffle]);
+
+  const deckCounts = useMemo(() => {
+    const counts: Record<DeckFilterId, number> = {
+      all: allQuestions.length,
+      'week-1': 0,
+      'week-2': 0,
+      'week-3': 0,
+      'week-4-5': 0,
+      'week-6': 0,
+      custom: 0,
+    };
+    for (const q of allQuestions) {
+      counts[q.deckId] = (counts[q.deckId] ?? 0) + 1;
+    }
+    return counts;
+  }, [allQuestions]);
+
+  const filteredQuestions = useMemo(() => {
+    return allQuestions.filter((q) => {
+      if (activeDeck !== 'all' && q.deckId !== activeDeck) return false;
+      if (formatFilter !== 'all' && q.type !== formatFilter) return false;
+      if (missedOnly && progress[q.id]?.status !== 'missed') return false;
+      return true;
+    });
+  }, [allQuestions, activeDeck, formatFilter, missedOnly, progress]);
+
+  const missedCountInScope = useMemo(() => {
+    return allQuestions.filter((q) => {
+      if (activeDeck !== 'all' && q.deckId !== activeDeck) return false;
+      if (formatFilter !== 'all' && q.type !== formatFilter) return false;
+      return progress[q.id]?.status === 'missed';
+    }).length;
+  }, [allQuestions, activeDeck, formatFilter, progress]);
+
+  // Rebuild study queue when deck, format, shuffle, missedOnly, or customCards change
+  const rebuildQueue = useCallback(() => {
+    const baseIds = allQuestions
+      .filter((q) => {
+        if (activeDeck !== 'all' && q.deckId !== activeDeck) return false;
+        if (formatFilter !== 'all' && q.type !== formatFilter) return false;
+        if (missedOnly && progress[q.id]?.status !== 'missed') return false;
+        return true;
+      })
+      .map((q) => q.id);
+
+    const nextQueue = shuffle ? shuffleIds(baseIds) : baseIds;
+    setQueue(nextQueue);
+    setCurrentIndex(0);
+    setAttemptsBySlot({});
+    setRetrySlots(new Set());
+    setIsDeckCompleted(false);
+  }, [allQuestions, activeDeck, formatFilter, shuffle, missedOnly, progress]);
+
+  // Only auto-rebuild when filter/shuffle/customCards count changes, NOT on every progress tick
+  useEffect(() => {
+    const baseIds = filteredQuestions.map((q) => q.id);
+    setQueue(shuffle ? shuffleIds(baseIds) : baseIds);
+    setCurrentIndex(0);
+    setAttemptsBySlot({});
+    setRetrySlots(new Set());
+    setIsDeckCompleted(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDeck, formatFilter, shuffle, missedOnly, customCards.length]);
+
+  const queueQuestions = useMemo(
+    () => queue.map((id) => questionMap.get(id)).filter((q): q is QuizQuestion => Boolean(q)),
+    [queue, questionMap]
+  );
+
+  const currentQuestion = !isDeckCompleted ? queueQuestions[currentIndex] ?? null : null;
+
+  const currentAttempt: QuestionAttemptState = useMemo(() => {
+    if (!currentQuestion) return createInitialAttempt();
+    return attemptsBySlot[currentIndex] ?? createInitialAttempt(currentQuestion);
+  }, [attemptsBySlot, currentIndex, currentQuestion]);
+
+  const masteredTotal = useMemo(
+    () => allQuestions.filter((q) => progress[q.id]?.status === 'correct').length,
+    [allQuestions, progress]
+  );
+
+  const deckLabelFor = useCallback((deckId: QuizQuestion['deckId']) => {
+    return DECKS.find((d) => d.id === deckId)?.shortLabel ?? deckId;
+  }, []);
+
+  const recordOutcome = useCallback(
+    (questionId: string, isCorrect: boolean, slotIndex: number) => {
+      setProgress((prev) => {
+        const existing = prev[questionId];
+        const next: Record<string, CardProgress> = {
+          ...prev,
+          [questionId]: {
+            status: isCorrect ? 'correct' : 'missed',
+            attempts: (existing?.attempts ?? 0) + 1,
+            lastAnsweredAt: Date.now(),
+          },
+        };
+        saveProgress(next);
+        return next;
+      });
+
+      // Gizmo-style retry: if missed and not already queued ahead, re-insert 3 positions ahead
+      if (!isCorrect) {
+        setQueue((prevQueue) => {
+          const alreadyAhead = prevQueue.slice(slotIndex + 1).includes(questionId);
+          if (alreadyAhead) return prevQueue;
+          const insertAt = Math.min(slotIndex + 4, prevQueue.length);
+          const nextQueue = [...prevQueue];
+          nextQueue.splice(insertAt, 0, questionId);
+          setRetrySlots((prevRetries) => {
+            const nextRetries = new Set<number>();
+            prevRetries.forEach((s) => {
+              nextRetries.add(s >= insertAt ? s + 1 : s);
+            });
+            nextRetries.add(insertAt);
+            return nextRetries;
+          });
+          return nextQueue;
+        });
+      }
+    },
+    []
+  );
+
+  const handleSelectChoice = useCallback(
+    (choiceIdx: number) => {
+      if (!currentQuestion || currentAttempt.isChecked) return;
+      const isCorrect = choiceIdx === currentQuestion.correctIndex;
+      setAttemptsBySlot((prev) => ({
+        ...prev,
+        [currentIndex]: {
+          ...createInitialAttempt(currentQuestion),
+          isChecked: true,
+          isCorrect,
+          selectedChoiceIndex: choiceIdx,
+        },
+      }));
+      recordOutcome(currentQuestion.id, isCorrect, currentIndex);
+    },
+    [currentQuestion, currentAttempt.isChecked, currentIndex, recordOutcome]
+  );
+
+  const handleCheckTextAnswer = useCallback(() => {
+    if (!currentQuestion || currentAttempt.isChecked) return;
+
+    if (currentQuestion.type === 'identification') {
+      const res = gradeIdentification(
+        currentAttempt.idInput,
+        currentQuestion.answers ?? []
+      );
+      setAttemptsBySlot((prev) => ({
+        ...prev,
+        [currentIndex]: {
+          ...currentAttempt,
+          isChecked: true,
+          isCorrect: res.isCorrect,
+        },
+      }));
+      recordOutcome(currentQuestion.id, res.isCorrect, currentIndex);
+    } else if (currentQuestion.type === 'enumeration') {
+      const res = gradeEnumeration(
+        currentAttempt.enumInputs,
+        currentQuestion.items ?? [],
+        currentQuestion.requiredCount
+      );
+      setAttemptsBySlot((prev) => ({
+        ...prev,
+        [currentIndex]: {
+          ...currentAttempt,
+          isChecked: true,
+          isCorrect: res.isCorrect,
+          enumResult: res,
+        },
+      }));
+      recordOutcome(currentQuestion.id, res.isCorrect, currentIndex);
+    }
+  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome]);
+
+  const handleOverrideCorrect = useCallback(() => {
+    if (!currentQuestion || !currentAttempt.isChecked || currentAttempt.isCorrect) return;
+    setAttemptsBySlot((prev) => ({
+      ...prev,
+      [currentIndex]: {
+        ...currentAttempt,
+        isCorrect: true,
+      },
+    }));
+    recordOutcome(currentQuestion.id, true, currentIndex);
+  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome]);
+
+  const goPrev = useCallback(() => {
+    if (isDeckCompleted) {
+      setIsDeckCompleted(false);
+      setCurrentIndex(Math.max(0, queueQuestions.length - 1));
+      return;
+    }
+    setCurrentIndex((i) => Math.max(0, i - 1));
+  }, [isDeckCompleted, queueQuestions.length]);
+
+  const goNext = useCallback(() => {
+    if (queueQuestions.length === 0) return;
+    if (currentIndex + 1 >= queueQuestions.length) {
+      setIsDeckCompleted(true);
+    } else {
+      setCurrentIndex((i) => i + 1);
+    }
+  }, [currentIndex, queueQuestions.length]);
+
+  // Desktop keyboard shortcuts (disabled inside inputs or when modal/drawer is open)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isAiOpen || isNavigatorOpen || isEditorOpen || isMobileSidebarOpen) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (!isDeckCompleted) goNext();
+      } else if (
+        currentQuestion?.type === 'multiple-choice' &&
+        !currentAttempt.isChecked &&
+        ['1', '2', '3', '4'].includes(e.key)
+      ) {
+        const idx = Number(e.key) - 1;
+        if (currentQuestion.choices && idx < currentQuestion.choices.length) {
+          e.preventDefault();
+          handleSelectChoice(idx);
+        }
+      } else if (e.key === 'Enter' && currentAttempt.isChecked && !isDeckCompleted) {
+        e.preventDefault();
+        goNext();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isAiOpen,
+    isNavigatorOpen,
+    isEditorOpen,
+    isMobileSidebarOpen,
+    goPrev,
+    goNext,
+    isDeckCompleted,
+    currentQuestion,
+    currentAttempt.isChecked,
+    handleSelectChoice,
+  ]);
+
+  const handleResetProgress = () => {
+    setProgress((prev) => {
+      const next = { ...prev };
+      for (const q of filteredQuestions) {
+        delete next[q.id];
+      }
+      saveProgress(next);
+      return next;
+    });
+    setMissedOnly(false);
+    rebuildQueue();
+  };
+
+  const handleSaveCustomCard = (card: QuizQuestion) => {
+    setCustomCards((prev) => {
+      const exists = prev.some((c) => c.id === card.id);
+      const next = exists ? prev.map((c) => (c.id === card.id ? card : c)) : [...prev, card];
+      saveCustomCards(next);
+      return next;
+    });
+  };
+
+  const handleDeleteCustomCard = (cardId: string) => {
+    setCustomCards((prev) => {
+      const next = prev.filter((c) => c.id !== cardId);
+      saveCustomCards(next);
+      return next;
+    });
+  };
+
+  const showCheckAction =
+    Boolean(currentQuestion) &&
+    currentQuestion?.type !== 'multiple-choice' &&
+    !currentAttempt.isChecked;
+
+  const canSubmitCheck =
+    currentQuestion?.type === 'identification'
+      ? currentAttempt.idInput.trim().length > 0
+      : currentQuestion?.type === 'enumeration'
+      ? currentAttempt.enumInputs.some((v) => v.trim().length > 0)
+      : false;
+
+  const queueProgressPercent =
+    queueQuestions.length > 0
+      ? isDeckCompleted
+        ? 100
+        : ((currentIndex + 1) / queueQuestions.length) * 100
+      : 0;
+
+  const userAnswerSummary = useMemo(() => {
+    if (!currentQuestion) return undefined;
+    if (currentQuestion.type === 'multiple-choice' && currentAttempt.selectedChoiceIndex !== null) {
+      return currentQuestion.choices?.[currentAttempt.selectedChoiceIndex];
+    }
+    if (currentQuestion.type === 'identification') {
+      return currentAttempt.idInput.trim() || undefined;
+    }
+    if (currentQuestion.type === 'enumeration') {
+      const filled = currentAttempt.enumInputs.map((v) => v.trim()).filter(Boolean);
+      return filled.length > 0 ? filled.join(', ') : undefined;
+    }
+    return undefined;
+  }, [currentQuestion, currentAttempt]);
+
+  const handleToggleSidebar = useCallback(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches) {
+      setIsDesktopSidebarOpen((v) => !v);
+    } else {
+      setIsMobileSidebarOpen((v) => !v);
+    }
+  }, []);
+
+  const activeDeckShortLabel = useMemo(
+    () => DECKS.find((d) => d.id === activeDeck)?.shortLabel ?? 'All',
+    [activeDeck]
+  );
+
+  const activeFormatLabel = useMemo(() => {
+    if (formatFilter === 'multiple-choice') return 'MC';
+    if (formatFilter === 'identification') return 'ID';
+    if (formatFilter === 'enumeration') return 'Enum';
+    return undefined;
+  }, [formatFilter]);
+
+  return (
+    <div className="min-h-dvh flex flex-col paper-bg">
+      <Header
+        onToggleSidebar={handleToggleSidebar}
+        onOpenNewCard={() => {
+          setEditingCard(null);
+          setIsEditorOpen(true);
+        }}
+        masteredCount={masteredTotal}
+        totalCount={allQuestions.length}
+        activeDeckShortLabel={activeDeckShortLabel}
+        activeFormatLabel={activeFormatLabel}
+      />
+
+      <div className="flex-1 flex min-h-0">
+        <DeckSidebar
+          isDesktopOpen={isDesktopSidebarOpen}
+          isMobileOpen={isMobileSidebarOpen}
+          onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          decks={DECKS}
+          deckCounts={deckCounts}
+          activeDeck={activeDeck}
+          onSelectDeck={(id) => {
+            setActiveDeck(id);
+            setMissedOnly(false);
+          }}
+          formatFilter={formatFilter}
+          onSelectFormat={setFormatFilter}
+          shuffle={shuffle}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          missedCount={missedCountInScope}
+          missedOnly={missedOnly}
+          onToggleMissedOnly={() => setMissedOnly((m) => !m)}
+          onResetProgress={handleResetProgress}
+          onOpenNewCard={() => {
+            setEditingCard(null);
+            setIsEditorOpen(true);
+          }}
+        />
+
+        <main className="flex-1 min-w-0 px-4 pt-5 sm:pt-8 pb-28 sm:pb-12">
+          <div className="max-w-2xl mx-auto">
+        {queueQuestions.length === 0 ? (
+          <div className="sketch-card p-8 text-center space-y-4">
+            <p className="font-hand text-xl text-[var(--ink)]">
+              {activeDeck === 'custom'
+                ? 'No custom cards yet.'
+                : missedOnly
+                ? 'No missed cards in this filter!'
+                : 'No questions match this filter.'}
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              {activeDeck === 'custom' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingCard(null);
+                    setIsEditorOpen(true);
+                  }}
+                  className="h-10 px-4 sketch-pill sketch-btn bg-blue-600 text-white font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create Custom Card
+                </button>
+              )}
+              {(missedOnly || formatFilter !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMissedOnly(false);
+                    setFormatFilter('all');
+                  }}
+                  className="h-10 px-4 sketch-pill sketch-btn bg-[var(--paper)] text-[var(--ink)] font-hand text-base cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          </div>
+        ) : isDeckCompleted ? (
+          <div className="relative animate-card-enter pt-2.5">
+            <DoodleTape className="w-24 h-6 mx-auto -mb-3 relative z-10" />
+            <div className="sketch-card p-6 sm:p-8 text-center space-y-5">
+              <div className="w-16 h-16 sketch-pill bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center mx-auto">
+                <DoodleRobot className="w-11 h-11" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="font-hand text-3xl font-bold text-[var(--ink)]">
+                  Deck Complete!
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  You&apos;ve gone through {queueQuestions.length} cards in{' '}
+                  {DECKS.find((d) => d.id === activeDeck)?.label}.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={rebuildQueue}
+                  className="h-11 px-5 sketch-pill sketch-btn bg-blue-600 hover:bg-blue-700 text-white font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Study Again
+                </button>
+
+                {missedCountInScope > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMissedOnly(true)}
+                    className="h-11 px-5 sketch-pill sketch-btn bg-[#FEF08A] text-[var(--ink)] font-hand text-base font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <AlertCircle className="w-4 h-4" />
+                    Review Missed ({missedCountInScope})
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : currentQuestion ? (
+          <>
+            <div className="flex items-stretch gap-2.5 sm:gap-4">
+              <div className="flex-1 min-w-0">
+                <QuestionCard
+                  key={`${currentQuestion.id}-${currentIndex}`}
+                  question={currentQuestion}
+                  deckLabel={deckLabelFor(currentQuestion.deckId)}
+                  attempt={currentAttempt}
+                  isRetryCard={retrySlots.has(currentIndex)}
+                  currentIndex={currentIndex}
+                  totalCount={queueQuestions.length}
+                  onOpenNavigator={() => setIsNavigatorOpen(true)}
+                  onSelectChoice={handleSelectChoice}
+                  onChangeIdInput={(val) =>
+                    setAttemptsBySlot((prev) => ({
+                      ...prev,
+                      [currentIndex]: { ...currentAttempt, idInput: val },
+                    }))
+                  }
+                  onChangeEnumInput={(idx, val) => {
+                    const nextInputs = [...currentAttempt.enumInputs];
+                    nextInputs[idx] = val;
+                    setAttemptsBySlot((prev) => ({
+                      ...prev,
+                      [currentIndex]: { ...currentAttempt, enumInputs: nextInputs },
+                    }));
+                  }}
+                  onSubmitCheck={handleCheckTextAnswer}
+                  onOverrideCorrect={handleOverrideCorrect}
+                  onAskAi={() => setIsAiOpen(true)}
+                  onEditCustom={
+                    currentQuestion.isCustom
+                      ? () => {
+                          setEditingCard(currentQuestion);
+                          setIsEditorOpen(true);
+                        }
+                      : undefined
+                  }
+                  onDeleteCustom={
+                    currentQuestion.isCustom
+                      ? () => handleDeleteCustomCard(currentQuestion.id)
+                      : undefined
+                  }
+                />
+              </div>
+
+              <CardProgressRail
+                percent={queueProgressPercent}
+                current={Math.min(currentIndex + 1, queueQuestions.length)}
+                total={queueQuestions.length}
+                onClick={() => setIsNavigatorOpen(true)}
+              />
+            </div>
+
+            <BottomNav
+              variant="desktop"
+              currentIndex={currentIndex}
+              totalCount={queueQuestions.length}
+              canGoPrev={currentIndex > 0 || isDeckCompleted}
+              canGoNext={queueQuestions.length > 0 && !isDeckCompleted}
+              showCheckAction={showCheckAction}
+              canSubmitCheck={canSubmitCheck}
+              onPrev={goPrev}
+              onNext={goNext}
+              onCheck={handleCheckTextAnswer}
+              onOpenNavigator={() => setIsNavigatorOpen(true)}
+              onOpenAi={() => setIsAiOpen(true)}
+            />
+          </>
+        ) : null}
+          </div>
+        </main>
+      </div>
+
+      <BottomNav
+        variant="mobile"
+        currentIndex={currentIndex}
+        totalCount={queueQuestions.length}
+        canGoPrev={currentIndex > 0 || isDeckCompleted}
+        canGoNext={queueQuestions.length > 0 && !isDeckCompleted}
+        showCheckAction={showCheckAction}
+        canSubmitCheck={canSubmitCheck}
+        onPrev={goPrev}
+        onNext={goNext}
+        onCheck={handleCheckTextAnswer}
+        onOpenNavigator={() => setIsNavigatorOpen(true)}
+        onOpenAi={() => setIsAiOpen(true)}
+      />
+
+      <QuestionNavigator
+        isOpen={isNavigatorOpen}
+        onClose={() => setIsNavigatorOpen(false)}
+        questions={queueQuestions}
+        currentIndex={currentIndex}
+        progress={progress}
+        onJumpTo={(idx) => {
+          setIsDeckCompleted(false);
+          setCurrentIndex(idx);
+        }}
+      />
+
+      <AiTutorDrawer
+        isOpen={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        question={currentQuestion}
+        deckLabel={currentQuestion ? deckLabelFor(currentQuestion.deckId) : 'PEMBEDS'}
+        isAnswered={currentAttempt.isChecked}
+        userAnswerSummary={userAnswerSummary}
+      />
+
+      <CardEditorModal
+        isOpen={isEditorOpen}
+        initialCard={editingCard}
+        onClose={() => setIsEditorOpen(false)}
+        onSave={handleSaveCustomCard}
+      />
+    </div>
+  );
+}

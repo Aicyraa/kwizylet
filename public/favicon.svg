@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Hard ink shadow -->
+  <rect x="10" y="10" width="48" height="48" rx="10" fill="#2B2723" />
+  <!-- Cream paper tile -->
+  <rect x="6" y="6" width="48" height="48" rx="10" fill="#FFFDF8" stroke="#2B2723" stroke-width="3" />
+  <!-- Highlighter yellow corner splash -->
+  <path d="M12 14c8-2 22-1 30 0l-3 10c-9-1-20 0-28-1z" fill="#FEF08A" />
+  <!-- Sketched microcontroller chip + pencil nib -->
+  <rect x="18" y="18" width="24" height="24" rx="4" fill="#FFFDF8" stroke="#2B2723" stroke-width="2.6" stroke-linejoin="round" />
+  <!-- Chip pins -->
+  <path d="M24 13v5M30 13v5M36 13v5M24 42v5M30 42v5M36 42v5M13 24h5M13 30h5M13 36h5M42 24h5M42 30h5M42 36h5" stroke="#2B2723" stroke-width="2.5" stroke-linecap="round" />
+  <!-- Ballpoint blue 'P' / pencil mark inside chip -->
+  <path d="M26 36V24h5.5a4 4 0 0 1 0 8H26" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,55 @@
+interface CardProgressRailProps {
+  percent: number;
+  current: number;
+  total: number;
+  onClick?: () => void;
+}
+
+export function CardProgressRail({
+  percent,
+  current,
+  total,
+  onClick,
+}: CardProgressRailProps) {
+  const clamped = Math.min(100, Math.max(0, percent));
+
+  return (
+    <div className="w-8 sm:w-10 shrink-0 pt-5 pb-1 flex flex-col items-center gap-1.5 select-none">
+      <span className="font-hand text-xs font-bold text-[var(--ink)] tabular-nums">
+        {Math.round(clamped)}%
+      </span>
+
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex-1 min-h-[140px] w-4 sm:w-5 sketch-pill bg-[var(--card)] relative overflow-hidden shadow-[2px_2px_0px_var(--shadow-ink)] cursor-pointer group"
+        title={`Progress: ${current} of ${total} cards (click to jump)`}
+        aria-label={`Quiz progress ${Math.round(clamped)}%, card ${current} of ${total}. Click to jump to a question.`}
+      >
+        {/* Subtle ruler tick marks */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/4 border-t border-dashed border-[var(--border-ink)]/20 z-10 pointer-events-none"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 border-t border-dashed border-[var(--border-ink)]/25 z-10 pointer-events-none"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-3/4 border-t border-dashed border-[var(--border-ink)]/20 z-10 pointer-events-none"
+        />
+
+        {/* Pencil-hatched progress fill rising from bottom */}
+        <div
+          className="absolute inset-x-0 bottom-0 pencil-hatch border-t-2 border-[var(--border-ink)] transition-all duration-300 ease-out"
+          style={{ height: `${clamped}%` }}
+        />
+      </button>
+
+      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+        {current}/{total}
+      </span>
+    </div>
+  );
+}
