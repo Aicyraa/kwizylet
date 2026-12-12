@@ -1,14 +1,9 @@
 export type QuestionType = 'multiple-choice' | 'identification' | 'enumeration';
 
-export type WeekDeckId =
-  | 'week-1'
-  | 'week-2'
-  | 'week-3'
-  | 'week-4-5'
-  | 'week-6'
-  | 'custom';
+export type DeckId = string;
+export type WeekDeckId = DeckId;
 
-export type DeckFilterId = 'all' | WeekDeckId;
+export type DeckFilterId = 'all' | DeckId;
 
 export interface EnumerationItem {
   label: string;
@@ -17,7 +12,8 @@ export interface EnumerationItem {
 
 export interface QuizQuestion {
   id: string;
-  deckId: WeekDeckId;
+  subjectId?: string;
+  deckId: DeckId;
   type: QuestionType;
   prompt: string;
   hint?: string;
@@ -48,7 +44,18 @@ export interface DeckMeta {
   label: string;
 }
 
+export interface SubjectMeta {
+  id: string;
+  code: string;
+  name: string;
+  shortName: string;
+  description: string;
+  decks: DeckMeta[];
+  questions: QuizQuestion[];
+}
+
 export interface UserPrefs {
+  subjectId: string;
   deckId: DeckFilterId;
   formatFilter: 'all' | QuestionType;
   shuffle: boolean;

@@ -12,23 +12,23 @@ export const DECKS: DeckMeta[] = [
 
 export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
   // =========================================================
-  // WEEK 1: INTRODUCTION TO ROBOTICS (10 Questions)
+  // WEEK 1: INTRODUCTION TO ROBOTICS (12 Questions)
   // =========================================================
   {
     id: 'w1-q1',
     deckId: 'week-1',
     type: 'multiple-choice',
-    prompt: 'How does the lecture distinguish a "Robot" from "Robotics"?',
-    hint: 'One is the physical/programmable machine; the other is the interdisciplinary field of study.',
+    prompt: 'What is the difference between a "Robot" and "Robotics"?',
+    hint: 'One is the programmable machine itself; the other is the field of study behind it.',
     choices: [
       'A robot is a re-programmable, multifunctional manipulator; robotics is the art and knowledge base of designing, applying, and using robots.',
       'A robot is always humanoid; robotics only covers mechanical engineering.',
-      'A robot is software-only; robotics refers strictly to hardware assembly.',
-      'A robot must be fully autonomous; robotics refers only to remote-controlled machines.',
+      'A robot is software-only; robotics is only about building hardware.',
+      'A robot must be fully autonomous; robotics is only about remote-controlled machines.',
     ],
     correctIndex: 0,
     explanation:
-      'A robot is a re-programmable, multifunctional manipulator designed to move materials, parts, tools, or devices through variable programmed motions. Robotics is the interdisciplinary art, knowledge base, and know-how of designing, applying, and using robots.',
+      'A robot is a re-programmable, multifunctional manipulator built to move materials, parts, tools, or devices through programmed motions. Robotics is the field of art, knowledge, and know-how for designing, applying, and using robots.',
   },
   {
     id: 'w1-q2',
@@ -44,11 +44,11 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     id: 'w1-q3',
     deckId: 'week-1',
     type: 'identification',
-    prompt: 'What does the Czech word "Robota" (from which "robot" originated) mean?',
-    hint: 'Think of compulsory manual labor without pay.',
+    prompt: 'What does the Czech word "Robota" (where "robot" comes from) mean?',
+    hint: 'Think of forced manual work without pay.',
     answers: ['Worker', 'Labor', 'Compulsory labor', 'Forced labor', 'Compulsory manual work', 'Manual labor'],
     explanation:
-      '"Robota" means worker—specifically labor doing compulsory manual work without receiving remuneration.',
+      '"Robota" means worker—specifically forced manual labor done without pay.',
   },
   {
     id: 'w1-q4',
@@ -64,24 +64,24 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     id: 'w1-q5',
     deckId: 'week-1',
     type: 'multiple-choice',
-    prompt: 'According to Asimov\'s Three Laws of Robotics, what happens if a human order conflicts with Law 1 (not harming a human)?',
-    hint: 'Higher-order laws always take priority.',
+    prompt: 'Under Asimov\'s Three Laws of Robotics, what happens if a human order goes against Law 1 (do not harm a human)?',
+    hint: 'Higher-priority laws always come first.',
     choices: [
-      'The robot must prioritize Law 1 and refuse to harm a human.',
+      'The robot must follow Law 1 and refuse to harm a human.',
       'The robot must obey the human order under Law 2.',
-      'The robot must prioritize Law 3 to protect its own existence first.',
+      'The robot must follow Law 3 to protect itself first.',
       'The robot shuts down permanently without checking Law 1.',
     ],
     correctIndex: 0,
     explanation:
-      'Law 1 is highest: a robot may not injure a human or allow one to come to harm. Law 2 (obey human orders) applies except where orders conflict with a higher-order law.',
+      'Law 1 comes first: a robot must not hurt a human or let a human get hurt. Law 2 (obey human orders) only applies when it does not go against Law 1.',
   },
   {
     id: 'w1-q6',
     deckId: 'week-1',
     type: 'enumeration',
     prompt: 'Enumerate the 4 Characteristics of Robotics.',
-    hint: 'Think of how a robot perceives, acts, stays powered, and decides.',
+    hint: 'Think of how a robot senses, moves, gets power, and thinks.',
     items: [
       { label: 'Sensing', aliases: ['Sense', 'Sensors'] },
       { label: 'Movement', aliases: ['Move', 'Motion'] },
@@ -90,7 +90,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     requiredCount: 4,
     explanation:
-      'The four characteristics of robotics are Sensing (sense surroundings), Movement (move around its environment), Energy (have power), and Intelligence (some kind of "smarts").',
+      'The 4 characteristics of robotics are Sensing (sensing its surroundings), Movement (moving around), Energy (having power), and Intelligence (some kind of "smarts").',
   },
   {
     id: 'w1-q7',
@@ -106,33 +106,33 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     requiredCount: 4,
     explanation:
-      'Robots are ideal for Dirty (hazardous/unsanitary), Dangerous (high-risk like bomb disposal), Dull (repetitive/monotonous), and Difficult (high-precision/endurance) tasks.',
+      'Robots are great for Dirty (messy or unsafe), Dangerous (high-risk like bomb disposal), Dull (boring and repetitive), and Difficult (needing high precision or endurance) tasks.',
   },
   {
     id: 'w1-q8',
     deckId: 'week-1',
     type: 'multiple-choice',
-    prompt: 'When comparing Rolling Robots and Walking Robots, which statement is accurate?',
+    prompt: 'Which statement correctly compares Rolling Robots and Walking Robots?',
     hint: 'Wheels work best on flat surfaces; legs handle rough ground.',
     choices: [
-      'Rolling robots are only useful in flat areas; walking robots are used on rocky terrain and usually have 6 or more legs (at least 4).',
-      'Rolling robots are designed for rocky terrain; walking robots always have exactly 2 legs.',
+      'Rolling robots work best on flat areas; walking robots handle rocky ground and usually have 6 or more legs (at least 4).',
+      'Rolling robots are made for rocky ground; walking robots always have exactly 2 legs.',
       'Walking robots are faster than rolling robots on flat floors.',
-      'Both rolling and walking robots are classified as stationary robots.',
+      'Both rolling and walking robots are types of stationary robots.',
     ],
     correctIndex: 0,
     explanation:
-      'Rolling robots use wheels and are mainly useful on flat areas. Walking robots use legs for rocky terrain—most have at least 4 legs, and usually 6 or more.',
+      'Rolling robots use wheels and work best on flat surfaces. Walking robots use legs for rocky ground—most have at least 4 legs, and usually 6 or more.',
   },
   {
     id: 'w1-q9',
     deckId: 'week-1',
     type: 'identification',
-    prompt: 'Which type of robot exists only as software programs inside a computer (e.g., AI chatbots, stock trading bots)?',
-    hint: 'They do not exist in physical form.',
+    prompt: 'Which type of robot exists only as software inside a computer (like AI chatbots or stock trading bots)?',
+    hint: 'They have no physical body.',
     answers: ['Virtual Robots', 'Virtual Robot', 'Virtual'],
     explanation:
-      'Virtual Robots are software-based robots (programs/building blocks of software inside a computer) that perform tasks in digital environments rather than physical ones.',
+      'Virtual Robots are software-only robots (programs inside a computer) that work in digital spaces instead of the physical world.',
   },
   {
     id: 'w1-q10',
@@ -153,36 +153,66 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     explanation:
       'The 7 types of robots in Week 1 are: Mobile, Stationary, Autonomous, Remote-Controlled, Virtual, Domestic, and Competition robots.',
   },
+  {
+    id: 'w1-q11',
+    deckId: 'week-1',
+    type: 'identification',
+    prompt: 'What term describes any computer that seems to think like and possibly act like a human?',
+    hint: 'Two words, abbreviated AI.',
+    answers: ['Artificial Intelligence', 'AI'],
+    explanation:
+      'In Week 1, Artificial Intelligence (AI) is defined as any computer that seems to think like and possibly act like a human.',
+  },
+  {
+    id: 'w1-q12',
+    deckId: 'week-1',
+    type: 'enumeration',
+    prompt: 'Name any 4 of the 8 Things to Consider in Creating a Robot.',
+    hint: 'Think: Objective, Planning, Designing, Function, Program, Power, I/O Devices, Capabilities.',
+    items: [
+      { label: 'Objective' },
+      { label: 'Planning / Architecture', aliases: ['Planning', 'Architecture'] },
+      { label: 'Designing / Creativeness', aliases: ['Designing', 'Creativeness'] },
+      { label: 'Function / Purpose', aliases: ['Function', 'Purpose'] },
+      { label: 'Program / Algorithm', aliases: ['Program', 'Algorithm'] },
+      { label: 'Source of Power / Energy', aliases: ['Source of Power', 'Power', 'Energy'] },
+      { label: 'Input and Output Devices', aliases: ['Input and Output', 'I/O Devices', 'Input/Output Devices'] },
+      { label: 'Capabilities and Limitation', aliases: ['Capabilities and Limitations', 'Capabilities', 'Limitation', 'Limitations'] },
+    ],
+    requiredCount: 4,
+    explanation:
+      'The 8 things to consider in creating a robot are: Objective, Planning/Architecture, Designing/Creativeness, Function/Purpose, Program/Algorithm, Source of Power/Energy, Input and Output Devices, and Capabilities and Limitation.',
+  },
 
   // =========================================================
-  // WEEK 2: THE ARDUINO DEVELOPMENT BOARD (10 Questions)
+  // WEEK 2: THE ARDUINO DEVELOPMENT BOARD (11 Questions)
   // =========================================================
   {
     id: 'w2-q1',
     deckId: 'week-2',
     type: 'multiple-choice',
     prompt: 'What is Arduino, and what programming language/environment is it based on?',
-    hint: 'It is an open-source framework simplifying C++.',
+    hint: 'It is an open-source platform that makes C++ easier.',
     choices: [
-      'An open-source framework (board + IDE) based on Wiring, which simplifies C++.',
+      'An open-source platform (board + IDE) based on Wiring, which simplifies C++.',
       'A closed-source Windows-only platform written in Python.',
-      'A general-purpose operating system for desktop computers.',
-      'A proprietary database engine for industrial robotics.',
+      'A regular operating system for desktop computers.',
+      'A paid database tool for factory robots.',
     ],
     correctIndex: 0,
     explanation:
-      'Arduino is an open-source framework (hardware board + Arduino IDE) based on the Wiring development environment, which simplifies C++.',
+      'Arduino is an open-source platform (hardware board + Arduino IDE) based on Wiring, which makes C++ simpler to write.',
   },
   {
     id: 'w2-q2',
     deckId: 'week-2',
     type: 'multiple-choice',
-    prompt: 'Which Arduino board offers three times the connectivity of the Arduino Uno while remaining compatible with most Uno shields?',
-    hint: 'Used when Uno program space or pin count is not enough.',
+    prompt: 'Which Arduino board has 3x the pins and connections of the Arduino Uno while still fitting most Uno shields?',
+    hint: 'Used when the Uno does not have enough pins or memory.',
     choices: ['Arduino Mega', 'Arduino Micro', 'Arduino Gemma', 'Breakout Board'],
     correctIndex: 0,
     explanation:
-      'The Arduino Mega offers 3x the hardware connectivity and more program space than the Uno, and most Uno-form-factor shields fit on top of it.',
+      'The Arduino Mega gives you 3x the connections and more program space than the Uno, and most Uno shields still fit right on top of it.',
   },
   {
     id: 'w2-q3',
@@ -192,17 +222,17 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     hint: 'Its name literally means tiny/small.',
     answers: ['Arduino Micro', 'Micro'],
     explanation:
-      'The Arduino Micro is less than 2" × 3/4", packs networking/USB device options, and its small form factor makes standard Arduino shields incompatible.',
+      'The Arduino Micro is under 2" × 3/4", supports USB device features, and is too small for standard Uno shields.',
   },
   {
     id: 'w2-q4',
     deckId: 'week-2',
     type: 'identification',
-    prompt: 'Which Arduino board is specifically designed to build wearable computing devices?',
+    prompt: 'Which Arduino board is made for wearable tech projects?',
     hint: 'Starts with G.',
     answers: ['Arduino Gemma', 'Gemma'],
     explanation:
-      'The Arduino Gemma is a compact platform designed for wearable computing devices while keeping programming easy.',
+      'The Arduino Gemma is a small board built for wearable projects while staying easy to program.',
   },
   {
     id: 'w2-q5',
@@ -211,14 +241,14 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     prompt: 'What is the difference between an Arduino Shield and a Breakout Board?',
     hint: 'One stacks directly on top of the Uno/Mega; the other has 0.1-inch spaced holes for sensors/peripherals.',
     choices: [
-      'Shields stack directly on top of Uno/Mega to add features (Wi-Fi, Bluetooth, motor control); Breakout boards expose peripherals/sensors with 0.1-inch pin spacing.',
-      'Shields are only for power supply; Breakout boards are used to replace the Arduino IDE.',
+      'Shields stack on top of Uno/Mega to add features (Wi-Fi, Bluetooth, motor control); Breakout boards make sensors easier to wire with 0.1-inch spaced holes.',
+      'Shields are only for power supply; Breakout boards replace the Arduino IDE.',
       'Breakout boards stack on top of Uno pins; Shields cannot connect to Uno.',
-      'They are identical terms for the same board.',
+      'They are just two names for the exact same board.',
     ],
     correctIndex: 0,
     explanation:
-      'Shields stack directly onto Arduino Uno/Mega headers to add features like Wi-Fi or motor control. Breakout boards make sensors and output devices easier to wire using 0.1-inch spaced holes.',
+      'Shields stack directly onto Arduino Uno/Mega pins to add features like Wi-Fi or motor control. Breakout boards make sensors and parts easier to wire using 0.1-inch spaced holes.',
   },
   {
     id: 'w2-q6',
@@ -293,11 +323,27 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     requiredCount: 2,
     explanation:
-      'Every Arduino program requires setup() (runs once at power-on/reset to configure pins) and loop() (runs repeatedly for as long as the Arduino is powered).',
+      'Every Arduino program needs setup() (runs once at startup to set up pins) and loop() (runs over and over as long as the board has power).',
+  },
+  {
+    id: 'w2-q11',
+    deckId: 'week-2',
+    type: 'multiple-choice',
+    prompt: 'On the Arduino Uno, what do the Reset Button and the ON/OFF LED do?',
+    hint: 'One restarts your code; the other shows power is on.',
+    choices: [
+      'The Reset Button manually restarts your code; the ON/OFF LED indicates whether the board has power.',
+      'The Reset Button deletes the program; the ON/OFF LED blinks only when sending USB data.',
+      'The Reset Button switches between 5V and 12V; the ON/OFF LED means a code error.',
+      'Both are used only for PWM analog output.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'The Reset Button manually resets the Arduino so your code restarts. The ON/OFF LED shows if there is power, while TX blinks when sending data and the Troubleshooting LED blinks when the program runs properly.',
   },
 
   // =========================================================
-  // WEEK 3: EMBEDDED SYSTEMS (11 Questions)
+  // WEEK 3: EMBEDDED SYSTEMS (14 Questions)
   // =========================================================
   {
     id: 'w3-q1',
@@ -306,14 +352,14 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     prompt: 'What best defines an Embedded System?',
     hint: 'Unlike a general-purpose PC, it is built for a dedicated role inside a larger system.',
     choices: [
-      'A specialized computer system designed to perform specific, predefined tasks within a larger mechanical or electrical system.',
-      'A general-purpose desktop computer running Windows or macOS for office suites and gaming.',
+      'A special-purpose computer built to do specific tasks inside a larger mechanical or electrical device.',
+      'A regular desktop computer running Windows or macOS for office work and gaming.',
       'Any cloud server connected to a fiber-optic network.',
-      'A software-only application running inside a web browser.',
+      'A software-only app running inside a web browser.',
     ],
     correctIndex: 0,
     explanation:
-      'An embedded system is a specialized computer hardware system with embedded software, dedicated to executing predefined tasks efficiently and reliably within a larger system.',
+      'An embedded system is a special-purpose computer (hardware + embedded software) built to do specific tasks reliably inside a larger machine.',
   },
   {
     id: 'w3-q2',
@@ -339,7 +385,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     id: 'w3-q4',
     deckId: 'week-3',
     type: 'multiple-choice',
-    prompt: 'Which vehicle released in 1968 featured the first embedded system (electronic fuel injection), and what defines the 4th Generation of embedded systems?',
+    prompt: 'Which 1968 car had the first embedded system (electronic fuel injection), and what does the 4th Generation of embedded systems use?',
     hint: 'Volkswagen 1600; 4th gen uses SoCs and multicore processors.',
     choices: [
       '1968 Volkswagen 1600; 4th Generation uses System-on-Chip (SoC), Reconfigurable Processors, and Multicore Processors.',
@@ -349,13 +395,13 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'The 1968 Volkswagen 1600 used a microprocessor for electronic fuel injection. The 4th Generation of embedded systems leverages SoC, Reconfigurable Processors, and Multicore Processors.',
+      'The 1968 Volkswagen 1600 used a microprocessor for electronic fuel injection. The 4th Generation uses System-on-Chip (SoC), Reconfigurable Processors, and Multicore Processors.',
   },
   {
     id: 'w3-q5',
     deckId: 'week-3',
     type: 'multiple-choice',
-    prompt: 'Which generation of Embedded Systems introduced 32-bit microprocessors / 16-bit microcontrollers and integrated into Robotics and Embedded Networking?',
+    prompt: 'Which generation of Embedded Systems brought 32-bit microprocessors / 16-bit microcontrollers and moved into Robotics and Embedded Networking?',
     hint: '1st = 8-bit/4-bit, 2nd = 16-bit/8-or-16-bit, 3rd = ...',
     choices: [
       '3rd Generation',
@@ -365,7 +411,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'The 3rd Generation used powerful 32-bit microprocessors and 16-bit microcontrollers and integrated into Robotics and Embedded Networking.',
+      'The 3rd Generation used faster 32-bit microprocessors and 16-bit microcontrollers and expanded into Robotics and Embedded Networking.',
   },
   {
     id: 'w3-q6',
@@ -407,23 +453,23 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     id: 'w3-q9',
     deckId: 'week-3',
     type: 'multiple-choice',
-    prompt: 'Which statement accurately compares a Microprocessor (MPU) and a Microcontroller (MCU)?',
+    prompt: 'Which statement correctly compares a Microprocessor (MPU) and a Microcontroller (MCU)?',
     hint: 'MCU has CPU, memory, and I/O internally with low cost and low power.',
     choices: [
-      'A Microcontroller has CPU, memory, and I/O internally (low cost, low power, 2KB–256KB RAM, 32KB–2MB Flash); a Microprocessor connects memory and I/O externally.',
+      'A Microcontroller has CPU, memory, and I/O built inside (low cost, low power, 2KB–256KB RAM, 32KB–2MB Flash); a Microprocessor connects memory and I/O outside.',
       'A Microprocessor has smaller RAM (2KB–256KB) and Flash storage; a Microcontroller uses 128GB–2TB Hard Disks.',
       'Microcontrollers are only for gaming and web browsing; Microprocessors are only for washing machines.',
       'Microprocessors have fewer instructions and lower power consumption than Microcontrollers.',
     ],
     correctIndex: 0,
     explanation:
-      'Microcontrollers integrate CPU, memory (2KB–256KB RAM, 32KB–2MB Flash), and I/O internally for specific tasks at low cost and power. Microprocessors connect memory/I/O externally for general tasks.',
+      'Microcontrollers pack CPU, memory (2KB–256KB RAM, 32KB–2MB Flash), and I/O into one chip for specific tasks at low cost and power. Microprocessors connect memory and I/O externally for general tasks.',
   },
   {
     id: 'w3-q10',
     deckId: 'week-3',
     type: 'identification',
-    prompt: 'In Embedded Systems vs Regular Computers, what type of software do Embedded Systems run instead of a full Operating System like Windows or macOS?',
+    prompt: 'Unlike regular computers that run Windows or macOS, what kind of software do Embedded Systems run?',
     hint: 'Permanent software programmed into ROM/Flash.',
     answers: ['Firmware'],
     explanation:
@@ -433,7 +479,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     id: 'w3-q11',
     deckId: 'week-3',
     type: 'multiple-choice',
-    prompt: 'What is the key relationship between Embedded Systems and the Internet of Things (IoT)?',
+    prompt: 'How are Embedded Systems and the Internet of Things (IoT) related?',
     hint: 'Think of a Digital Camera vs a Smart Security Camera (Ring).',
     choices: [
       'All IoT devices contain embedded systems, but not all embedded systems are IoT devices (IoT adds internet/cloud connectivity).',
@@ -443,7 +489,55 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'Embedded systems process data locally and work independently (e.g., digital camera, washing machine). IoT enhances embedded systems with cloud/internet connectivity, AI, and remote control.',
+      'Embedded systems process data locally and work on their own (like a digital camera or washing machine). IoT builds on embedded systems by adding internet/cloud access, AI, and remote control.',
+  },
+  {
+    id: 'w3-q12',
+    deckId: 'week-3',
+    type: 'multiple-choice',
+    prompt: 'In an embedded system, how do Sensors differ from Actuators?',
+    hint: 'One gathers input from the environment; the other controls physical outputs.',
+    choices: [
+      'Sensors are inputs that gather data (like temperature, pressure, or motion); Actuators are outputs that control physical parts (like motors, valves, or displays).',
+      'Sensors control motors and displays; Actuators only store firmware.',
+      'Sensors are software-only; Actuators are internet interfaces like Wi-Fi.',
+      'Both Sensors and Actuators are types of RAM.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Sensors act as inputs to gather environmental data (temperature, pressure, motion), while Actuators act as outputs to control physical processes (motors, valves, displays).',
+  },
+  {
+    id: 'w3-q13',
+    deckId: 'week-3',
+    type: 'multiple-choice',
+    prompt: 'How do Embedded Systems compare to Regular Computers in speed, power use, and lifespan?',
+    hint: 'Embedded systems use much less power and last much longer before becoming outdated.',
+    choices: [
+      'Embedded systems have lower speed (KHz/MHz), very low power (nanowatts/milliwatts), and a lifespan of years or decades; regular computers use GHz speed, 30W+ power, and become outdated in months.',
+      'Embedded systems run faster (GHz) and use 30W+ power, while regular computers use milliwatts.',
+      'Regular computers last decades without updates, while embedded systems last only months.',
+      'Both have the exact same computing speed, memory size, and power use.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Embedded systems run at KHz or MHz, use KB of memory, draw nanowatts or milliwatts, and last years or decades. Regular computers run at GHz, use GB of RAM and HDDs, draw 30W+, and become obsolete in months.',
+  },
+  {
+    id: 'w3-q14',
+    deckId: 'week-3',
+    type: 'enumeration',
+    prompt: 'Enumerate the 4 Examples of Embedded Systems highlighted in Week 3.',
+    hint: 'Phones, cars, healthcare, and factories.',
+    items: [
+      { label: 'Smartphones', aliases: ['Smartphone', 'Mobile phones'] },
+      { label: 'Automotive Systems', aliases: ['Automotive', 'Cars', 'Vehicles'] },
+      { label: 'Medical Devices', aliases: ['Medical', 'Healthcare devices'] },
+      { label: 'Industrial Automation', aliases: ['Automation', 'Factories'] },
+    ],
+    requiredCount: 4,
+    explanation:
+      'Week 3 highlights 4 main examples of embedded systems: Smartphones, Automotive Systems, Medical Devices (pacemakers, insulin pumps), and Industrial Automation.',
   },
 
   // =========================================================
@@ -463,7 +557,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'A 7-segment display has seven LED bars shaped like "8", labeled a through g, which turn ON in combinations to display 0–9 and some letters.',
+      'A 7-segment display has seven LED bars shaped like "8", labeled a through g, that light up in patterns to show digits 0–9 and some letters.',
   },
   {
     id: 'w4-q2',
@@ -527,14 +621,14 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     prompt: 'Which of the following is a key LIMITATION of a 7-segment display?',
     hint: 'It excels at numbers, not rich text or graphics.',
     choices: [
-      'Limited to numeric and a few alphabetic characters, low resolution compared to dot-matrix, and unsuitable for complex graphics/text.',
+      'Only shows numbers and a few letters, has low resolution compared to dot-matrix screens, and cannot show complex graphics or full text.',
       'Requires high-speed internet and cloud connectivity to light up.',
-      'Cannot be interfaced with digital systems or microcontrollers.',
+      'Cannot connect to digital systems or microcontrollers.',
       'Cannot be read from a distance.',
     ],
     correctIndex: 0,
     explanation:
-      '7-segment displays are simple, inexpensive, and readable at a distance, but are limited to numbers + a few letters and have low resolution vs dot-matrix displays.',
+      '7-segment displays are simple, cheap, and easy to read from afar, but they can only show numbers plus a few letters and have low detail compared to dot-matrix displays.',
   },
 
   // =========================================================
@@ -574,7 +668,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     hint: 'Short for Trigger.',
     answers: ['Trig', 'Trigger', 'Trig pin', 'Trigger pin'],
     explanation:
-      'The Trig pin sends the ultrasound wave from the transmitter; the Echo pin listens for the reflected signal.',
+      'The Trig pin sends out the ultrasonic wave; the Echo pin listens for the bounced signal.',
   },
   {
     id: 'w6-q4',
@@ -584,7 +678,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     hint: 'Named after sound bouncing back.',
     answers: ['Echo', 'Echo pin'],
     explanation:
-      'The Echo pin listens for the bounced/reflected ultrasonic wave so the Arduino can measure the round-trip time and calculate distance.',
+      'The Echo pin listens for the reflected ultrasonic wave so the Arduino can measure how long it took to bounce back and calculate distance.',
   },
   {
     id: 'w6-q5',
@@ -600,7 +694,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'Per the Week 6 wiring overview: VCC → 5V, GND → GND, TRIG → Digital Pin 9, ECHO → Digital Pin 10, and LED1–LED4 → Digital Pins 2, 3, 4, 5.',
+      'In the Week 6 wiring setup: VCC → 5V, GND → GND, TRIG → Digital Pin 9, ECHO → Digital Pin 10, and LED1–LED4 → Digital Pins 2, 3, 4, 5.',
   },
   {
     id: 'w6-q6',
@@ -610,7 +704,7 @@ export const PEMBEDS_QUESTIONS: QuizQuestion[] = [
     hint: 'Standard current-limiting resistor value in ohms.',
     answers: ['220 ohms', '220', '220 ohm', '220Ω', '220 Ω'],
     explanation:
-      'The Week 6 parts list & wiring diagram specify 4 resistors of 220Ω (recommended), each connected between an LED cathode (shorter leg) and the GND rail.',
+      'Week 6 uses four 220Ω resistors (recommended), each wired between an LED cathode (shorter leg) and the GND rail.',
   },
   {
     id: 'w6-q7',
