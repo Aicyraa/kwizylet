@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { AlertCircle, BookOpen, Plus, RotateCcw, Shuffle, X } from 'lucide-react';
-import type { DeckFilterId, DeckMeta, QuestionType, SubjectMeta } from '../types/quiz';
+import { BookOpen, X } from 'lucide-react';
+import type { DeckFilterId, DeckMeta, SubjectMeta } from '../types/quiz';
 
 interface DeckSidebarProps {
   isDesktopOpen: boolean;
@@ -14,23 +14,7 @@ interface DeckSidebarProps {
   deckCounts: Record<DeckFilterId, number>;
   activeDeck: DeckFilterId;
   onSelectDeck: (id: DeckFilterId) => void;
-  formatFilter: 'all' | QuestionType;
-  onSelectFormat: (fmt: 'all' | QuestionType) => void;
-  shuffle: boolean;
-  onToggleShuffle: () => void;
-  missedCount: number;
-  missedOnly: boolean;
-  onToggleMissedOnly: () => void;
-  onResetProgress: () => void;
-  onOpenNewCard: () => void;
 }
-
-const FORMAT_OPTIONS: Array<{ id: 'all' | QuestionType; label: string }> = [
-  { id: 'all', label: 'All Formats' },
-  { id: 'multiple-choice', label: 'Multiple Choice' },
-  { id: 'identification', label: 'Identification' },
-  { id: 'enumeration', label: 'Enumeration' },
-];
 
 function SidebarContent({
   subjects,
@@ -41,21 +25,12 @@ function SidebarContent({
   deckCounts,
   activeDeck,
   onSelectDeck,
-  formatFilter,
-  onSelectFormat,
-  shuffle,
-  onToggleShuffle,
-  missedCount,
-  missedOnly,
-  onToggleMissedOnly,
-  onResetProgress,
-  onOpenNewCard,
   onAfterSelect,
 }: Omit<DeckSidebarProps, 'isDesktopOpen' | 'isMobileOpen' | 'onCloseMobile'> & {
   onAfterSelect?: () => void;
 }) {
   return (
-    <div className="p-3 sm:p-4 space-y-4 sm:space-y-5">
+    <div className="p-3 sm:p-4 pb-16 sm:pb-20 space-y-4 sm:space-y-5">
       {/* Available Subjects */}
       <section className="space-y-1.5 sm:space-y-2">
         <div className="flex items-center justify-between px-1">
@@ -140,103 +115,6 @@ function SidebarContent({
           })}
         </div>
       </section>
-
-      {/* Answer Format */}
-      <section className="space-y-1.5 sm:space-y-2 pt-2.5 sm:pt-3 border-t-2 border-dashed border-[var(--border-ink)]/20">
-        <h2 className="font-doodle text-base sm:text-lg font-bold text-[var(--ink-muted)] px-1">
-          Answer Format
-        </h2>
-        <div className="grid grid-cols-2 gap-1.5">
-          {FORMAT_OPTIONS.map((opt) => {
-            const active = formatFilter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onSelectFormat(opt.id)}
-                className={`h-8 sm:h-9 px-2 sm:px-2.5 sketch-pill font-hand text-xs sm:text-sm transition cursor-pointer truncate ${
-                  active
-                    ? 'bg-[var(--card)] text-[var(--ink)] font-bold shadow-[2px_2px_0px_var(--shadow-ink)]'
-                    : 'bg-[var(--paper)]/60 text-[var(--ink-muted)] border-dashed hover:text-[var(--ink)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Study Controls */}
-      <section className="space-y-1.5 sm:space-y-2 pt-2.5 sm:pt-3 border-t-2 border-dashed border-[var(--border-ink)]/20">
-        <h2 className="font-doodle text-base sm:text-lg font-bold text-[var(--ink-muted)] px-1">
-          Study Controls
-        </h2>
-        <div className="space-y-1.5 sm:space-y-2">
-          {missedCount > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                onToggleMissedOnly();
-                onAfterSelect?.();
-              }}
-              className={`w-full h-8 sm:h-9 px-2.5 sm:px-3 sketch-pill font-hand text-xs sm:text-sm inline-flex items-center justify-between transition cursor-pointer ${
-                missedOnly
-                  ? 'bg-amber-200 text-[var(--ink)] font-bold shadow-[2px_2px_0px_var(--shadow-ink)]'
-                  : 'bg-[var(--paper)]/70 text-amber-800 border-dashed hover:bg-amber-50'
-              }`}
-            >
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <AlertCircle className="w-3.5 h-3.5" />
-                <span>Missed Only</span>
-              </span>
-              <span className="font-mono text-[11px] sm:text-xs tabular-nums">{missedCount}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onToggleShuffle}
-            className={`w-full h-8 sm:h-9 px-2.5 sm:px-3 sketch-pill font-hand text-xs sm:text-sm inline-flex items-center justify-between transition cursor-pointer ${
-              shuffle
-                ? 'bg-blue-100 text-blue-900 font-bold shadow-[2px_2px_0px_var(--shadow-ink)]'
-                : 'bg-[var(--paper)]/70 text-[var(--ink)] border-dashed hover:bg-[var(--card)]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-1.5 sm:gap-2">
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>Shuffle Cards</span>
-            </span>
-            <span className="font-mono text-[10px] sm:text-[11px] opacity-75">
-              {shuffle ? 'ON' : 'OFF'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onResetProgress();
-              onAfterSelect?.();
-            }}
-            className="w-full h-8 sm:h-9 px-2.5 sm:px-3 sketch-pill font-hand text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 bg-[var(--paper)]/70 text-[var(--ink-muted)] border-dashed hover:text-[var(--ink)] hover:bg-[var(--card)] transition cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Progress</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onOpenNewCard();
-              onAfterSelect?.();
-            }}
-            className="w-full h-8 sm:h-9 px-2.5 sm:px-3 sketch-pill sketch-btn bg-[var(--card)] text-[var(--ink)] font-hand text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 sm:gap-2 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
-            <span>Add Custom Card</span>
-          </button>
-        </div>
-      </section>
     </div>
   );
 }
@@ -257,8 +135,8 @@ export function DeckSidebar(props: DeckSidebarProps) {
     <>
       {/* Desktop Collapsible Docked Sidebar */}
       <aside
-        aria-label="Subjects, topics, and filters"
-        className={`hidden lg:flex flex-col shrink-0 transition-[width,opacity] duration-200 border-r-2 border-dashed border-[var(--border-ink)]/25 bg-[var(--card)]/75 backdrop-blur-xs sticky top-[62px] h-[calc(100dvh-62px)] overflow-y-auto ${
+        aria-label="Subjects and topics"
+        className={`hidden lg:flex flex-col shrink-0 transition-[width,opacity] duration-200 border-r-2 border-dashed border-[var(--border-ink)]/25 bg-[var(--card)]/75 backdrop-blur-xs sticky top-0 h-dvh overflow-y-auto ${
           isDesktopOpen ? 'w-[280px] opacity-100' : 'w-0 border-r-0 opacity-0 overflow-hidden'
         }`}
       >
@@ -272,7 +150,7 @@ export function DeckSidebar(props: DeckSidebarProps) {
           onClick={onCloseMobile}
         >
           <aside
-            aria-label="Subjects, topics, and filters"
+            aria-label="Subjects and topics"
             className="w-[252px] sm:w-[290px] max-w-[82vw] h-dvh bg-[var(--card)] border-r-2 border-[var(--border-ink)] shadow-2xl flex flex-col overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >

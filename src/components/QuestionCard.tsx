@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, Trash2, RotateCcw } from 'lucide-react';
+import { BookOpen, Pencil, Trash2, RotateCcw } from 'lucide-react';
 import type { QuizQuestion } from '../types/quiz';
 import type { EnumerationGradeResult } from '../utils/grading';
 import {
@@ -21,6 +21,7 @@ export interface QuestionAttemptState {
 
 interface QuestionCardProps {
   question: QuizQuestion;
+  subjectCode?: string;
   deckLabel: string;
   attempt: QuestionAttemptState;
   isRetryCard: boolean;
@@ -32,6 +33,7 @@ interface QuestionCardProps {
   onChangeEnumInput: (index: number, value: string) => void;
   onSubmitCheck: () => void;
   onOverrideCorrect: () => void;
+  onOpenNote: () => void;
   onAskAi: () => void;
   onEditCustom?: () => void;
   onDeleteCustom?: () => void;
@@ -45,6 +47,7 @@ const TYPE_LABELS: Record<QuizQuestion['type'], string> = {
 
 export function QuestionCard({
   question,
+  subjectCode,
   deckLabel,
   attempt,
   isRetryCard,
@@ -56,6 +59,7 @@ export function QuestionCard({
   onChangeEnumInput,
   onSubmitCheck,
   onOverrideCorrect,
+  onOpenNote,
   onAskAi,
   onEditCustom,
   onDeleteCustom,
@@ -81,7 +85,7 @@ export function QuestionCard({
         <div className="pb-2 sm:pb-3 border-b-2 border-rose-400/45 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 font-hand text-xs sm:text-sm">
             <span className="marker-highlight font-semibold text-[var(--ink)]">
-              {deckLabel}
+              {subjectCode ? `${subjectCode} · ${deckLabel}` : deckLabel}
             </span>
             <span className="text-[var(--ink-muted)]">/</span>
             <span className="text-blue-700 font-semibold">
@@ -427,23 +431,25 @@ export function QuestionCard({
           </form>
         )}
 
-        {/* Ruled-Paper Study Note Explanation + Ask AI */}
+        {/* Compact Note & AI Actions after checking */}
         {attempt.isChecked && (
-          <div className="animate-fade-in ruled-paper bg-[var(--paper)]/75 border-2 border-dashed border-[var(--border-ink)]/35 rounded-xl sm:rounded-2xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
-            <p className="text-xs sm:text-sm text-[var(--ink)] leading-relaxed">
-              <span className="font-doodle font-bold text-base sm:text-lg mr-1.5 text-blue-700">
-                Note:
-              </span>
-              {question.explanation}
-            </p>
+          <div className="animate-fade-in pt-1 flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={onOpenNote}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sketch-pill sketch-btn bg-[var(--paper)] hover:bg-[#FEF08A] text-[var(--ink)] font-hand text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-700" />
+              <span>View Note</span>
+            </button>
 
             <button
               type="button"
               onClick={onAskAi}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 sketch-pill sketch-btn bg-[#FEF08A] text-[var(--ink)] font-hand text-xs sm:text-sm font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sketch-pill sketch-btn bg-[#FEF08A] text-[var(--ink)] font-hand text-xs sm:text-sm font-bold cursor-pointer"
             >
               <DoodleSparkle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Still confused? Ask AI Tutor</span>
+              <span>Ask AI Tutor</span>
             </button>
           </div>
         )}

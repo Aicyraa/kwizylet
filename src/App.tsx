@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RotateCcw, AlertCircle, Plus } from 'lucide-react';
+import { RotateCcw, AlertCircle, Plus, PanelLeft, Settings } from 'lucide-react';
 import { DEFAULT_SUBJECT_ID, SUBJECTS, getSubjectById } from './data/subjects';
 import type {
   CardProgress,
@@ -16,7 +16,7 @@ import {
   saveProgress,
 } from './utils/storage';
 import { gradeEnumeration, gradeIdentification } from './utils/grading';
-import { Header } from './components/Header';
+import { playCompleteSound, playCorrectSound, playWrongSound } from './utils/sounds';
 import { DeckSidebar } from './components/DeckSidebar';
 import { QuestionCard, type QuestionAttemptState } from './components/QuestionCard';
 import { BottomNav } from './components/BottomNav';
@@ -24,6 +24,9 @@ import { QuestionNavigator } from './components/QuestionNavigator';
 import { AiTutorDrawer } from './components/AiTutorDrawer';
 import { CardEditorModal } from './components/CardEditorModal';
 import { CardProgressRail } from './components/CardProgressRail';
+import { CardConfigModal } from './components/CardConfigModal';
+import { NoteModal } from './components/NoteModal';
+import { ConfettiBurst } from './components/ConfettiBurst';
 import { DoodleRobot, DoodleTape } from './components/DoodleAccents';
 
 function createInitialAttempt(question?: QuizQuestion): QuestionAttemptState {
@@ -63,6 +66,7 @@ export default function App() {
   const [activeDeck, setActiveDeck] = useState<DeckFilterId>(initialPrefs.deckId);
   const [formatFilter, setFormatFilter] = useState<'all' | QuestionType>(initialPrefs.formatFilter);
   const [shuffle, setShuffle] = useState<boolean>(initialPrefs.shuffle);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(initialPrefs.soundEnabled ?? true);
   const [missedOnly, setMissedOnly] = useState<boolean>(false);
 
   const [queue, setQueue] = useState<string[]>([]);
@@ -70,8 +74,11 @@ export default function App() {
   const [attemptsBySlot, setAttemptsBySlot] = useState<Record<number, QuestionAttemptState>>({});
   const [retrySlots, setRetrySlots] = useState<Set<number>>(() => new Set());
   const [isDeckCompleted, setIsDeckCompleted] = useState<boolean>(false);
+  const [confettiKey, setConfettiKey] = useState<number>(0);
 
   const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<QuizQuestion | null>(null);
@@ -118,8 +125,9 @@ export default function App() {
       deckId: activeDeck,
       formatFilter,
       shuffle,
+      soundEnabled,
     });
-  }, [activeSubject.id, activeDeck, formatFilter, shuffle]);
+  }, [activeSubject.id, activeDeck, formatFilter, shuffle, soundEnabled]);
 
   const deckCounts = useMemo(() => {
     const counts: Record<DeckFilterId, number> = {
@@ -195,11 +203,6 @@ export default function App() {
     return attemptsBySlot[currentIndex] ?? createInitialAttempt(currentQuestion);
   }, [attemptsBySlot, currentIndex, currentQuestion]);
 
-  const masteredTotal = useMemo(
-    () => allQuestions.filter((q) => progress[q.id]?.status === 'correct').length,
-    [allQuestions, progress]
-  );
-
   const deckLabelFor = useCallback(
     (deckId: QuizQuestion['deckId']) => {
       return activeSubject.decks.find((d) => d.id === deckId)?.shortLabel ?? deckId;
@@ -260,8 +263,12 @@ export default function App() {
         },
       }));
       recordOutcome(currentQuestion.id, isCorrect, currentIndex);
+      if (soundEnabled) {
+        if (isCorrect) playCorrectSound();
+        else playWrongSound();
+      }
     },
-    [currentQuestion, currentAttempt.isChecked, currentIndex, recordOutcome]
+    [currentQuestion, currentAttempt.isChecked, currentIndex, recordOutcome, soundEnabled]
   );
 
   const handleCheckTextAnswer = useCallback(() => {
@@ -281,6 +288,10 @@ export default function App() {
         },
       }));
       recordOutcome(currentQuestion.id, res.isCorrect, currentIndex);
+      if (soundEnabled) {
+        if (res.isCorrect) playCorrectSound();
+        else playWrongSound();
+      }
     } else if (currentQuestion.type === 'enumeration') {
       const res = gradeEnumeration(
         currentAttempt.enumInputs,
@@ -297,8 +308,12 @@ export default function App() {
         },
       }));
       recordOutcome(currentQuestion.id, res.isCorrect, currentIndex);
+      if (soundEnabled) {
+        if (res.isCorrect) playCorrectSound();
+        else playWrongSound();
+      }
     }
-  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome]);
+  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome, soundEnabled]);
 
   const handleOverrideCorrect = useCallback(() => {
     if (!currentQuestion || !currentAttempt.isChecked || currentAttempt.isCorrect) return;
@@ -310,7 +325,10 @@ export default function App() {
       },
     }));
     recordOutcome(currentQuestion.id, true, currentIndex);
-  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome]);
+    if (soundEnabled) {
+      playCorrectSound();
+    }
+  }, [currentQuestion, currentAttempt, currentIndex, recordOutcome, soundEnabled]);
 
   const goPrev = useCallback(() => {
     if (isDeckCompleted) {
@@ -325,15 +343,24 @@ export default function App() {
     if (queueQuestions.length === 0) return;
     if (currentIndex + 1 >= queueQuestions.length) {
       setIsDeckCompleted(true);
+      setConfettiKey((k) => k + 1);
+      if (soundEnabled) {
+        playCompleteSound();
+      }
     } else {
       setCurrentIndex((i) => i + 1);
     }
-  }, [currentIndex, queueQuestions.length]);
+  }, [currentIndex, queueQuestions.length, soundEnabled]);
+
+  // Close note modal when changing cards, decks, or subjects
+  useEffect(() => {
+    setIsNoteOpen(false);
+  }, [currentIndex, activeDeck, activeSubject.id]);
 
   // Desktop keyboard shortcuts (disabled inside inputs or when modal/drawer is open)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isAiOpen || isNavigatorOpen || isEditorOpen || isMobileSidebarOpen) return;
+      if (isAiOpen || isNavigatorOpen || isConfigOpen || isNoteOpen || isEditorOpen || isMobileSidebarOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -364,6 +391,8 @@ export default function App() {
   }, [
     isAiOpen,
     isNavigatorOpen,
+    isConfigOpen,
+    isNoteOpen,
     isEditorOpen,
     isMobileSidebarOpen,
     goPrev,
@@ -446,33 +475,10 @@ export default function App() {
     }
   }, []);
 
-  const activeDeckShortLabel = useMemo(
-    () => activeSubject.decks.find((d) => d.id === activeDeck)?.shortLabel ?? 'All',
-    [activeSubject.decks, activeDeck]
-  );
-
-  const activeFormatLabel = useMemo(() => {
-    if (formatFilter === 'multiple-choice') return 'MC';
-    if (formatFilter === 'identification') return 'ID';
-    if (formatFilter === 'enumeration') return 'Enum';
-    return undefined;
-  }, [formatFilter]);
+  const hasActiveFilters = formatFilter !== 'all' || shuffle || missedOnly;
 
   return (
     <div className="min-h-dvh flex flex-col paper-bg">
-      <Header
-        subjectCode={activeSubject.code}
-        onToggleSidebar={handleToggleSidebar}
-        onOpenNewCard={() => {
-          setEditingCard(null);
-          setIsEditorOpen(true);
-        }}
-        masteredCount={masteredTotal}
-        totalCount={allQuestions.length}
-        activeDeckShortLabel={activeDeckShortLabel}
-        activeFormatLabel={activeFormatLabel}
-      />
-
       <div className="flex-1 flex min-h-0">
         <DeckSidebar
           isDesktopOpen={isDesktopSidebarOpen}
@@ -493,24 +499,22 @@ export default function App() {
             setActiveDeck(id);
             setMissedOnly(false);
           }}
-          formatFilter={formatFilter}
-          onSelectFormat={setFormatFilter}
-          shuffle={shuffle}
-          onToggleShuffle={() => setShuffle((s) => !s)}
-          missedCount={missedCountInScope}
-          missedOnly={missedOnly}
-          onToggleMissedOnly={() => setMissedOnly((m) => !m)}
-          onResetProgress={handleResetProgress}
-          onOpenNewCard={() => {
-            setEditingCard(null);
-            setIsEditorOpen(true);
-          }}
         />
 
-        <main className="flex-1 min-w-0 px-2.5 sm:px-4 pt-3 sm:pt-8 pb-20 sm:pb-12">
+        <main className="flex-1 min-w-0 px-2.5 sm:px-4 pt-4 sm:pt-10 pb-24 sm:pb-14">
           <div className="max-w-2xl mx-auto">
         {queueQuestions.length === 0 ? (
-          <div className="sketch-card p-5 sm:p-8 text-center space-y-3 sm:space-y-4">
+          <div className="relative sketch-card p-5 sm:p-8 text-center space-y-3 sm:space-y-4">
+            <button
+              type="button"
+              onClick={() => setIsConfigOpen(true)}
+              className="absolute top-3 right-3 w-8 h-8 sketch-pill sketch-btn bg-[var(--paper)] hover:bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center cursor-pointer"
+              title="Card config"
+              aria-label="Open card config"
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
+
             <p className="font-hand text-lg sm:text-xl text-[var(--ink)]">
               {activeDeck === 'custom'
                 ? 'No custom cards yet.'
@@ -549,7 +553,17 @@ export default function App() {
         ) : isDeckCompleted ? (
           <div className="relative animate-card-enter pt-1.5 sm:pt-2.5">
             <DoodleTape className="w-16 h-4 sm:w-24 sm:h-6 mx-auto -mb-2 sm:-mb-3 relative z-10" />
-            <div className="sketch-card p-4 sm:p-8 text-center space-y-3.5 sm:space-y-5">
+            <div className="relative sketch-card p-4 sm:p-8 text-center space-y-3.5 sm:space-y-5">
+              <button
+                type="button"
+                onClick={() => setIsConfigOpen(true)}
+                className="absolute top-3 right-3 w-8 h-8 sketch-pill sketch-btn bg-[var(--paper)] hover:bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center cursor-pointer"
+                title="Card config"
+                aria-label="Open card config"
+              >
+                <Settings className="w-3.5 h-3.5" />
+              </button>
+
               <div className="w-12 h-12 sm:w-16 sm:h-16 sketch-pill bg-[#FEF08A] text-[var(--ink)] flex items-center justify-center mx-auto">
                 <DoodleRobot className="w-8 h-8 sm:w-11 sm:h-11" />
               </div>
@@ -593,6 +607,7 @@ export default function App() {
                 <QuestionCard
                   key={`${currentQuestion.id}-${currentIndex}`}
                   question={currentQuestion}
+                  subjectCode={activeSubject.code}
                   deckLabel={deckLabelFor(currentQuestion.deckId)}
                   attempt={currentAttempt}
                   isRetryCard={retrySlots.has(currentIndex)}
@@ -616,6 +631,7 @@ export default function App() {
                   }}
                   onSubmitCheck={handleCheckTextAnswer}
                   onOverrideCorrect={handleOverrideCorrect}
+                  onOpenNote={() => setIsNoteOpen(true)}
                   onAskAi={() => setIsAiOpen(true)}
                   onEditCustom={
                     currentQuestion.isCustom
@@ -638,6 +654,8 @@ export default function App() {
                 current={Math.min(currentIndex + 1, queueQuestions.length)}
                 total={queueQuestions.length}
                 onClick={() => setIsNavigatorOpen(true)}
+                onOpenConfig={() => setIsConfigOpen(true)}
+                hasActiveFilters={hasActiveFilters}
               />
             </div>
 
@@ -698,6 +716,51 @@ export default function App() {
         isAnswered={currentAttempt.isChecked}
         userAnswerSummary={userAnswerSummary}
       />
+
+      <button
+        type="button"
+        onClick={handleToggleSidebar}
+        className={`fixed left-2.5 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] sm:bottom-5 sm:left-5 z-30 h-9 sm:h-10 px-2.5 sm:px-3 sketch-pill sketch-btn bg-[var(--card)] hover:bg-[#FEF08A] text-[var(--ink)] items-center gap-1.5 cursor-pointer ${
+          isMobileSidebarOpen ? 'hidden lg:inline-flex' : 'inline-flex'
+        }`}
+        aria-label="Toggle subjects sidebar"
+        title="Toggle subjects & decks"
+      >
+        <PanelLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <span className="font-doodle text-base sm:text-lg font-bold leading-none">
+          {activeSubject.code}
+        </span>
+      </button>
+
+      <CardConfigModal
+        isOpen={isConfigOpen}
+        onClose={() => setIsConfigOpen(false)}
+        formatFilter={formatFilter}
+        onSelectFormat={setFormatFilter}
+        shuffle={shuffle}
+        onToggleShuffle={() => setShuffle((s) => !s)}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((v) => !v)}
+        missedCount={missedCountInScope}
+        missedOnly={missedOnly}
+        onToggleMissedOnly={() => setMissedOnly((m) => !m)}
+        onResetProgress={handleResetProgress}
+        onOpenNewCard={() => {
+          setEditingCard(null);
+          setIsEditorOpen(true);
+        }}
+      />
+
+      <NoteModal
+        isOpen={isNoteOpen && Boolean(currentQuestion && currentAttempt.isChecked)}
+        onClose={() => setIsNoteOpen(false)}
+        explanation={currentQuestion?.explanation ?? ''}
+        isCorrect={currentAttempt.isCorrect}
+        onAskAi={() => setIsAiOpen(true)}
+        onNext={goNext}
+      />
+
+      <ConfettiBurst active={isDeckCompleted} triggerKey={confettiKey} />
 
       <CardEditorModal
         isOpen={isEditorOpen}
