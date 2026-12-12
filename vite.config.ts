@@ -20,13 +20,28 @@ function localApiChatPlugin(env: Record<string, string>): Plugin {
         }
 
         const chunks: Buffer[] = [];
+        req.on('error', () => {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Error reading request stream.' }));
+        });
         req.on('data', (chunk: Buffer) => chunks.push(chunk));
         req.on('end', async () => {
-          const rawBody = Buffer.concat(chunks).toString('utf8');
-          const result = await handleChatRequest(rawBody, env);
-          res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify(result.body));
+          try {
+            const rawBody = Buffer.concat(chunks).toString('utf8');
+            const result = await handleChatRequest(rawBody, { ...process.env, ...env });
+            res.statusCode = result.status;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(result.body));
+          } catch (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(
+              JSON.stringify({
+                error: err instanceof Error ? err.message : 'Internal server error',
+              })
+            );
+          }
         });
       });
     },
