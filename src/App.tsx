@@ -501,8 +501,8 @@ export default function App() {
           }}
         />
 
-        <main className="flex-1 min-w-0 px-2.5 sm:px-4 pt-4 sm:pt-10 pb-24 sm:pb-14">
-          <div className="max-w-2xl mx-auto">
+        <main className="flex-1 min-w-0 flex flex-col px-2.5 sm:px-4 pt-14 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:py-10">
+          <div className="w-full max-w-2xl mx-auto my-auto">
         {queueQuestions.length === 0 ? (
           <div className="relative sketch-card p-5 sm:p-8 text-center space-y-3 sm:space-y-4">
             <button
@@ -720,7 +720,7 @@ export default function App() {
       <button
         type="button"
         onClick={handleToggleSidebar}
-        className={`fixed left-2.5 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] sm:bottom-5 sm:left-5 z-30 h-9 sm:h-10 px-2.5 sm:px-3 sketch-pill sketch-btn bg-[var(--card)] hover:bg-[#FEF08A] text-[var(--ink)] items-center gap-1.5 cursor-pointer ${
+        className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] left-2.5 sm:top-auto sm:bottom-5 sm:left-5 z-30 h-9 sm:h-10 px-2.5 sm:px-3 sketch-pill sketch-btn bg-[var(--card)] hover:bg-[#FEF08A] text-[var(--ink)] items-center gap-1.5 cursor-pointer ${
           isMobileSidebarOpen ? 'hidden lg:inline-flex' : 'inline-flex'
         }`}
         aria-label="Toggle subjects sidebar"
