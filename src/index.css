@@ -107,6 +107,26 @@
   }
 }
 
+@media (max-width: 639px) {
+  .sketch-card {
+    border-width: 1.5px;
+    box-shadow: 2.5px 2.5px 0px var(--shadow-ink);
+  }
+  .sketch-card-alt {
+    border-width: 1.5px;
+    box-shadow: 2px 2px 0px var(--shadow-ink);
+  }
+  .sketch-pill {
+    border-width: 1.5px;
+  }
+  .sketch-btn {
+    box-shadow: 2px 2px 0px var(--shadow-ink);
+  }
+  .sketch-input {
+    border-width: 1.5px;
+  }
+}
+
 @keyframes cardEnter {
   from {
     opacity: 0;

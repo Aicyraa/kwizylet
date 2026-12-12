@@ -14,15 +14,15 @@ export function CardProgressRail({
   const clamped = Math.min(100, Math.max(0, percent));
 
   return (
-    <div className="w-8 sm:w-10 shrink-0 pt-5 pb-1 flex flex-col items-center gap-1.5 select-none">
-      <span className="font-hand text-xs font-bold text-[var(--ink)] tabular-nums">
+    <div className="w-6 sm:w-10 shrink-0 pt-3 sm:pt-5 pb-1 flex flex-col items-center gap-1 sm:gap-1.5 select-none">
+      <span className="font-hand text-[10px] sm:text-xs font-bold text-[var(--ink)] tabular-nums">
         {Math.round(clamped)}%
       </span>
 
       <button
         type="button"
         onClick={onClick}
-        className="flex-1 min-h-[140px] w-4 sm:w-5 sketch-pill bg-[var(--card)] relative overflow-hidden shadow-[2px_2px_0px_var(--shadow-ink)] cursor-pointer group"
+        className="flex-1 min-h-[110px] sm:min-h-[140px] w-3 sm:w-5 sketch-pill bg-[var(--card)] relative overflow-hidden shadow-[1.5px_1.5px_0px_var(--shadow-ink)] sm:shadow-[2px_2px_0px_var(--shadow-ink)] cursor-pointer group"
         title={`Progress: ${current} of ${total} cards (click to jump)`}
         aria-label={`Quiz progress ${Math.round(clamped)}%, card ${current} of ${total}. Click to jump to a question.`}
       >
@@ -47,7 +47,7 @@ export function CardProgressRail({
         />
       </button>
 
-      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+      <span className="font-mono text-[9px] sm:text-[10px] text-[var(--ink-muted)] tabular-nums">
         {current}/{total}
       </span>
     </div>
