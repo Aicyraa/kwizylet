@@ -57,6 +57,7 @@ const DEFAULT_PREFS: UserPrefs = {
   deckId: 'all',
   formatFilter: 'all',
   shuffle: false,
+  soundEnabled: true,
 };
 
 export function loadPrefs(): UserPrefs {
@@ -69,6 +70,10 @@ export function loadPrefs(): UserPrefs {
       deckId: parsed.deckId ?? DEFAULT_PREFS.deckId,
       formatFilter: parsed.formatFilter ?? DEFAULT_PREFS.formatFilter,
       shuffle: typeof parsed.shuffle === 'boolean' ? parsed.shuffle : DEFAULT_PREFS.shuffle,
+      soundEnabled:
+        typeof parsed.soundEnabled === 'boolean'
+          ? parsed.soundEnabled
+          : DEFAULT_PREFS.soundEnabled,
     };
   } catch {
     return DEFAULT_PREFS;

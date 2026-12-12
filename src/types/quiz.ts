@@ -59,4 +59,5 @@ export interface UserPrefs {
   deckId: DeckFilterId;
   formatFilter: 'all' | QuestionType;
   shuffle: boolean;
+  soundEnabled?: boolean;
 }
