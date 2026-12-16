@@ -19,9 +19,10 @@ This file defines the required rules for preparing study materials, generating `
 ### Rule 1 — Simple Words, Full Meaning
 - Write all quiz questions, choices, hints, explanations, and reviewer notes using **simple, plain, everyday words** whenever possible.
 - **Never strip away the real meaning**: keep exact technical terms, definitions, commands, formulas, acronyms, and distinctions required for exams, and explain them clearly in simple language.
+- **Evenly distribute `correctIndex` across `0–3`** when writing multiple-choice questions (never put all correct answers at index `0`).
 
 ### Rule 2 — One Black-and-White 2-Column `.docx` Reviewer per Subject
-- Create **one `.docx` file per subject** saved at `./reviewers/<SUBJECT>_Reviewer.docx` (e.g., `./reviewers/PEMBEDS_Reviewer.docx`, `./reviewers/DATAMA_Reviewer.docx`, `./reviewers/MOBPROG_Reviewer.docx`, `./reviewers/WEBPROG_Reviewer.docx`, `./reviewers/CLOUD_Reviewer.docx`).
+- Create **one `.docx` file per subject** saved at `/home/jee/Work/school/reviewers/<SUBJECT>_Reviewer.docx` (e.g., `/home/jee/Work/school/reviewers/PEMBEDS_Reviewer.docx`, `/home/jee/Work/school/reviewers/DATAMA_Reviewer.docx`, `/home/jee/Work/school/reviewers/MOBPROG_Reviewer.docx`, `/home/jee/Work/school/reviewers/WEBPROG_Reviewer.docx`, `/home/jee/Work/school/reviewers/CLOUD_Reviewer.docx`).
 - **Format & Layout** (see [opersyst_Notes.pdf](opersyst_Notes.pdf) at the repository root for the exact visual example):
   - Enclose each topic/lesson in a **bordered 2-column table box**:
     - **Top row**: merged across both columns, bold centered topic title.

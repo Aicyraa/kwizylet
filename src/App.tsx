@@ -53,6 +53,39 @@ function shuffleIds(ids: string[]): string[] {
   return arr;
 }
 
+const ANCHORED_CHOICE_RE = /\b(all|none|both)\s+of\s+the\s+above\b/i;
+
+function buildChoiceOrder(choices: string[]): number[] {
+  const movable: number[] = [];
+  const anchored: number[] = [];
+  choices.forEach((choice, idx) => {
+    if (ANCHORED_CHOICE_RE.test(choice)) {
+      anchored.push(idx);
+    } else {
+      movable.push(idx);
+    }
+  });
+  for (let i = movable.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [movable[i], movable[j]] = [movable[j], movable[i]];
+  }
+  return [...movable, ...anchored];
+}
+
+function buildChoiceOrderMap(
+  queueIds: string[],
+  lookup: Map<string, QuizQuestion>
+): Record<number, number[]> {
+  const map: Record<number, number[]> = {};
+  queueIds.forEach((id, idx) => {
+    const q = lookup.get(id);
+    if (q?.type === 'multiple-choice' && q.choices) {
+      map[idx] = buildChoiceOrder(q.choices);
+    }
+  });
+  return map;
+}
+
 export default function App() {
   const [customCards, setCustomCards] = useState<QuizQuestion[]>(() => loadCustomCards());
   const [progress, setProgress] = useState<Record<string, CardProgress>>(() => loadProgress());
@@ -73,6 +106,7 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [attemptsBySlot, setAttemptsBySlot] = useState<Record<number, QuestionAttemptState>>({});
   const [retrySlots, setRetrySlots] = useState<Set<number>>(() => new Set());
+  const [choiceOrderBySlot, setChoiceOrderBySlot] = useState<Record<number, number[]>>({});
   const [isDeckCompleted, setIsDeckCompleted] = useState<boolean>(false);
   const [confettiKey, setConfettiKey] = useState<number>(0);
 
@@ -177,16 +211,19 @@ export default function App() {
     setCurrentIndex(0);
     setAttemptsBySlot({});
     setRetrySlots(new Set());
+    setChoiceOrderBySlot(buildChoiceOrderMap(nextQueue, questionMap));
     setIsDeckCompleted(false);
-  }, [allQuestions, activeDeck, formatFilter, shuffle, missedOnly, progress]);
+  }, [allQuestions, activeDeck, formatFilter, shuffle, missedOnly, progress, questionMap]);
 
   // Only auto-rebuild when filter/shuffle/customCards count changes, NOT on every progress tick
   useEffect(() => {
     const baseIds = filteredQuestions.map((q) => q.id);
-    setQueue(shuffle ? shuffleIds(baseIds) : baseIds);
+    const nextQueue = shuffle ? shuffleIds(baseIds) : baseIds;
+    setQueue(nextQueue);
     setCurrentIndex(0);
     setAttemptsBySlot({});
     setRetrySlots(new Set());
+    setChoiceOrderBySlot(buildChoiceOrderMap(nextQueue, questionMap));
     setIsDeckCompleted(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSubject.id, activeDeck, formatFilter, shuffle, missedOnly, subjectCustomCards.length]);
@@ -196,7 +233,26 @@ export default function App() {
     [queue, questionMap]
   );
 
-  const currentQuestion = !isDeckCompleted ? queueQuestions[currentIndex] ?? null : null;
+  const rawCurrentQuestion = !isDeckCompleted ? queueQuestions[currentIndex] ?? null : null;
+
+  const currentQuestion = useMemo(() => {
+    if (!rawCurrentQuestion) return null;
+    if (rawCurrentQuestion.type !== 'multiple-choice' || !rawCurrentQuestion.choices) {
+      return rawCurrentQuestion;
+    }
+    const order = choiceOrderBySlot[currentIndex];
+    if (!order || order.length !== rawCurrentQuestion.choices.length) {
+      return rawCurrentQuestion;
+    }
+    const origChoices = rawCurrentQuestion.choices;
+    const origCorrect = rawCurrentQuestion.correctIndex ?? 0;
+    const newCorrectIndex = order.indexOf(origCorrect);
+    return {
+      ...rawCurrentQuestion,
+      choices: order.map((i) => origChoices[i]),
+      correctIndex: newCorrectIndex >= 0 ? newCorrectIndex : origCorrect,
+    };
+  }, [rawCurrentQuestion, choiceOrderBySlot, currentIndex]);
 
   const currentAttempt: QuestionAttemptState = useMemo(() => {
     if (!currentQuestion) return createInitialAttempt();
@@ -242,11 +298,23 @@ export default function App() {
             nextRetries.add(insertAt);
             return nextRetries;
           });
+          setChoiceOrderBySlot((prevOrders) => {
+            const nextOrders: Record<number, number[]> = {};
+            for (const [k, order] of Object.entries(prevOrders)) {
+              const s = Number(k);
+              nextOrders[s >= insertAt ? s + 1 : s] = order;
+            }
+            const q = questionMap.get(questionId);
+            if (q?.type === 'multiple-choice' && q.choices) {
+              nextOrders[insertAt] = buildChoiceOrder(q.choices);
+            }
+            return nextOrders;
+          });
           return nextQueue;
         });
       }
     },
-    []
+    [questionMap]
   );
 
   const handleSelectChoice = useCallback(
@@ -636,7 +704,7 @@ export default function App() {
                   onEditCustom={
                     currentQuestion.isCustom
                       ? () => {
-                          setEditingCard(currentQuestion);
+                          setEditingCard(questionMap.get(currentQuestion.id) ?? currentQuestion);
                           setIsEditorOpen(true);
                         }
                       : undefined
