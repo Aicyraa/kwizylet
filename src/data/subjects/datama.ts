@@ -1,9 +1,11 @@
 import type { DeckMeta, QuizQuestion, SubjectMeta } from '../../types/quiz';
 
 const DECKS: DeckMeta[] = [
-  { id: 'all', shortLabel: 'All', label: 'All Topics (Weeks 1–3)' },
+  { id: 'all', shortLabel: 'All', label: 'All Topics (Weeks 1–6)' },
   { id: 'erd-review', shortLabel: 'Wk 1-2', label: 'Week 1–2: Review on ERD' },
   { id: 'sql-statements', shortLabel: 'Wk 3', label: 'Week 3: SQL Statements' },
+  { id: 'db-objects', shortLabel: 'Wk 4: DB Objects', label: 'Week 4: DB Objects, Functions & Procedures' },
+  { id: 'sql-joins', shortLabel: 'Wk 5-6: Joins', label: 'Week 5–6: Types of Joins' },
   { id: 'custom', shortLabel: 'Custom', label: 'Custom Cards' },
 ];
 
@@ -63,12 +65,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'In ER Diagram notation, what do Ellipses, Diamonds, and Underlines represent?',
     hint: 'One is a property, one is a connection, and one marks the unique identifier.',
     choices: [
-      'Ellipses = attribute, Diamond = relationship, Underline = primary key attribute',
       'Ellipses = entity, Diamond = primary key, Underline = relationship',
+      'Ellipses = attribute, Diamond = relationship, Underline = primary key attribute',
       'Ellipses = relationship, Diamond = attribute, Underline = foreign key',
       'Ellipses = weak entity, Diamond = multi-value attribute, Underline = derived attribute',
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation:
       'In ERD notation: Rectangles represent entities, Ellipses represent attributes, Diamonds represent relationships, Lines link them together, and Underline marks the primary key attribute.',
   },
@@ -98,12 +100,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'What is the difference between a Strong Entity and a Weak Entity?',
     hint: 'Focus on whether the entity has its own primary key.',
     choices: [
-      'A Strong Entity has enough attributes (a primary key) to uniquely identify all its instances; a Weak Entity has no key attribute of its own and relies on another entity\'s primary key.',
       'A Strong Entity has many attributes; a Weak Entity has only one attribute.',
       'A Strong Entity cannot join any relationship; a Weak Entity joins every relationship.',
+      'A Strong Entity has enough attributes (a primary key) to uniquely identify all its instances; a Weak Entity has no key attribute of its own and relies on another entity\'s primary key.',
       'A Strong Entity is always a Person; a Weak Entity is always an Event or Concept.',
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       'A Strong Entity contains sufficient attributes (a primary key) to uniquely identify all its entities. A Weak Entity does not have its own key attribute and is uniquely identified by considering the primary key of another entity.',
   },
@@ -155,12 +157,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'A student\'s complete name made up of first_name and last_name is an example of which attribute type?',
     hint: 'It is built from more than one simple attribute.',
     choices: [
-      'Composite attribute',
       'Simple attribute',
       'Derived attribute',
       'Multi-value attribute',
+      'Composite attribute',
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation:
       'Composite attributes are made of more than one simple attribute, such as a complete name composed of first_name and last_name.',
   },
@@ -183,12 +185,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'How do Single-value and Multi-value attributes differ?',
     hint: 'Compare Social_Security_Number with phone numbers or email addresses.',
     choices: [
-      'A Single-value attribute holds only one value (e.g., Social_Security_Number), while a Multi-value attribute may hold more than one value (e.g., multiple phone numbers or email addresses).',
       'A Single-value attribute is always a primary key, while a Multi-value attribute is always a foreign key.',
+      'A Single-value attribute holds only one value (e.g., Social_Security_Number), while a Multi-value attribute may hold more than one value (e.g., multiple phone numbers or email addresses).',
       'A Single-value attribute cannot be stored in a database, while a Multi-value attribute is always derived.',
       'A Single-value attribute is made of sub-parts, while a Multi-value attribute is always atomic.',
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation:
       'Single-value attributes contain a single value (like Social_Security_Number), whereas Multi-value attributes may contain more than one value (like multiple phone numbers or email_address values).',
   },
@@ -317,12 +319,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'Which SQL data type is used to store exact numbers, such as prices?',
     hint: 'It takes precision (p) and scale (s) parameters.',
     choices: [
-      'DECIMAL(p,s)',
       'INT',
       'VARCHAR(n)',
+      'DECIMAL(p,s)',
       'DATE',
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       'DECIMAL(p,s) stores exact numbers such as prices. INT stores whole numbers, VARCHAR(n) stores variable-length text up to n characters, CHAR(n) stores fixed-length text of n characters, and DATE stores YYYY-MM-DD dates.',
   },
@@ -334,12 +336,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'What is the difference between VARCHAR(n) and CHAR(n)?',
     hint: 'Compare "up to n" with "exactly n".',
     choices: [
-      'VARCHAR(n) stores text up to n characters, while CHAR(n) stores text of exactly n characters.',
       'VARCHAR(n) stores numbers, while CHAR(n) stores dates.',
       'VARCHAR(n) is fixed-length, while CHAR(n) is variable-length.',
       'VARCHAR(n) only stores 1 character, while CHAR(n) stores unlimited characters.',
+      'VARCHAR(n) stores text up to n characters, while CHAR(n) stores text of exactly n characters.',
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation:
       'VARCHAR(n) stores text up to n characters, whereas CHAR(n) stores text of exactly n characters.',
   },
@@ -369,12 +371,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'In CREATE TABLE course, why is UNIQUE placed on employee_id INT UNIQUE along with FOREIGN KEY (employee_id) REFERENCES professor(employee_id)?',
     hint: 'Remember the rule from the ERD: a professor can deliver only one course.',
     choices: [
-      'To enforce the one-to-one cardinality so one professor can deliver only one course.',
       'To allow multiple professors to share the same course_id.',
+      'To enforce the one-to-one cardinality so one professor can deliver only one course.',
       'To make employee_id optional and allow NULL primary keys.',
       'To automatically delete the professor row when a course is updated.',
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation:
       'FOREIGN KEY links each course to an existing professor, while UNIQUE ensures each employee_id appears at most once in course—enforcing the one-to-one cardinality from the ERD.',
   },
@@ -386,12 +388,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'Which ALTER TABLE statement correctly changes the data type of student_name to VARCHAR(150)?',
     hint: 'Look for the keyword used to change an existing column\'s data type.',
     choices: [
-      'ALTER TABLE student MODIFY student_name VARCHAR(150);',
       'ALTER TABLE student ADD student_name VARCHAR(150);',
       'ALTER TABLE student RENAME COLUMN student_name TO VARCHAR(150);',
+      'ALTER TABLE student MODIFY student_name VARCHAR(150);',
       'ALTER TABLE student DROP COLUMN student_name VARCHAR(150);',
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       'ALTER TABLE ... MODIFY changes a column\'s data type, ADD adds a column, RENAME COLUMN renames a column, and DROP COLUMN removes a column.',
   },
@@ -420,12 +422,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'When using INSERT INTO student (student_id, student_name) VALUES (...), how should values be formatted?',
     hint: 'Think about quotes for text vs. numbers and the order of columns.',
     choices: [
-      'Text and dates go in single quotes, numbers do not, and values follow the column order you list.',
       'Numbers go in single quotes, text does not, and values are matched alphabetically.',
       'All values must be wrapped in double quotes regardless of data type.',
       'Only primary key values need single quotes.',
+      'Text and dates go in single quotes, numbers do not, and values follow the column order you list.',
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation:
       'In INSERT statements, text and dates go in single quotes while numbers do not, and values must follow the column order listed.',
   },
@@ -437,12 +439,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'In a SELECT statement, which clause filters rows and which clause sets the sort order?',
     hint: 'One picks "which rows", the other picks ASC or DESC.',
     choices: [
-      'WHERE filters which rows are returned; ORDER BY sets the sort order (ASC or DESC).',
       'FROM filters which rows are returned; SELECT sets the sort order.',
+      'WHERE filters which rows are returned; ORDER BY sets the sort order (ASC or DESC).',
       'ORDER BY filters which rows are returned; WHERE sets the sort order.',
       'SELECT filters which rows are returned; FROM sets the sort order.',
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation:
       'In SELECT queries: SELECT chooses columns, FROM chooses the table, WHERE filters which rows are returned, and ORDER BY sets the sort order (ASC or DESC).',
   },
@@ -454,12 +456,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'What happens if you run UPDATE or DELETE without a WHERE clause?',
     hint: 'There is no filter to limit which rows are targeted.',
     choices: [
-      'Every row in the table is updated or removed.',
       'SQL throws a syntax error and refuses to run.',
       'Only the first row in the table is affected.',
+      'Every row in the table is updated or removed.',
       'The entire table structure is dropped.',
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       'Without a WHERE clause, UPDATE changes every row in the table to the new value and DELETE removes every row in the table. Always test the condition first with a SELECT using the same WHERE.',
   },
@@ -471,12 +473,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'How do DELETE, TRUNCATE, and DROP differ?',
     hint: 'Compare command type (DML vs. DDL), WHERE support, table structure, and rollback.',
     choices: [
-      'DELETE (DML) removes selected rows using WHERE and can be rolled back; TRUNCATE (DDL) removes all rows while keeping the empty structure; DROP (DDL) removes the whole table.',
       'DELETE (DDL) removes the whole table; TRUNCATE (DML) removes selected rows; DROP (DML) keeps the table structure.',
       'DELETE and TRUNCATE both delete the table structure; only DROP keeps the empty table.',
       'All three are DML commands that allow a WHERE clause and can be rolled back in MySQL.',
+      'DELETE (DML) removes selected rows using WHERE and can be rolled back; TRUNCATE (DDL) removes all rows while keeping the empty structure; DROP (DDL) removes the whole table.',
     ],
-    correctIndex: 0,
+    correctIndex: 3,
     explanation:
       'DELETE is DML (removes selected rows with WHERE, keeps structure, can be rolled back in a transaction). TRUNCATE is DDL (removes all rows without WHERE, keeps structure, cannot be rolled back in MySQL). DROP is DDL (deletes the whole table structure and data, cannot be rolled back in MySQL).',
   },
@@ -525,12 +527,12 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     prompt: 'Which DCL statement gives SELECT, INSERT, and UPDATE privileges on every table in university to \'registrar\'@\'localhost\'?',
     hint: 'GRANT uses TO, and every table in a database uses database.*.',
     choices: [
-      "GRANT SELECT, INSERT, UPDATE ON university.* TO 'registrar'@'localhost';",
       "GRANT SELECT, INSERT, UPDATE ON university.* FROM 'registrar'@'localhost';",
+      "GRANT SELECT, INSERT, UPDATE ON university.* TO 'registrar'@'localhost';",
       "REVOKE SELECT, INSERT, UPDATE ON university.* TO 'registrar'@'localhost';",
       "GRANT ALL ON university.student FROM 'registrar'@'localhost';",
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation:
       "GRANT privileges ON database.table TO 'user'@'host'; gives permissions, and university.* targets every table in the university database.",
   },
@@ -545,6 +547,474 @@ const DATAMA_QUESTIONS: QuizQuestion[] = [
     explanation:
       "SHOW GRANTS FOR 'registrar'@'localhost'; displays the privileges currently assigned to that user account.",
   },
+
+  // =========================================================
+  // WEEK 4: DATABASE OBJECTS, FUNCTIONS & STORED PROCEDURES (15 Questions)
+  // =========================================================
+  {
+    id: 'datama-obj-q1',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'enumeration',
+    prompt: 'Enumerate the 8 common database objects stored inside a database.',
+    hint: 'Think of where data lives, saved queries, fast lookup structures, auto-events, reusable code blocks, number generators, and containers.',
+    items: [
+      { label: 'Tables', aliases: ['Table'] },
+      { label: 'Views', aliases: ['View'] },
+      { label: 'Indexes', aliases: ['Index'] },
+      { label: 'Triggers', aliases: ['Trigger'] },
+      { label: 'Functions', aliases: ['Function'] },
+      { label: 'Stored Procedures', aliases: ['Stored Procedure', 'Procedures', 'Procedure'] },
+      { label: 'Sequences', aliases: ['Sequence'] },
+      { label: 'Schemas', aliases: ['Schema'] },
+    ],
+    requiredCount: 8,
+    explanation:
+      'Common database objects include Tables, Views, Indexes, Triggers, Functions, Stored Procedures, Sequences, and Schemas.',
+  },
+  {
+    id: 'datama-obj-q2',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'What is a Schema in a database, and how does MySQL treat it?',
+    hint: 'Think of a folder that groups related database objects.',
+    choices: [
+      'A schema is a temporary alias for a single column inside a SELECT statement.',
+      'A schema is a trigger that runs after every INSERT statement.',
+      'A schema is a logical container that groups database objects, and in MySQL a schema and a database are essentially the same.',
+      'A schema is an index used only for sorting primary keys.',
+    ],
+    correctIndex: 2,
+    explanation:
+      'A schema is a logical container that groups database objects like tables, views, procedures, and functions. In MySQL, a schema and a database are essentially the same (created with CREATE DATABASE).',
+  },
+  {
+    id: 'datama-obj-q3',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'identification',
+    prompt: 'Which MySQL statement checks which database (schema) is currently active?',
+    hint: 'SELECT ________();',
+    answers: ['SELECT DATABASE()', 'SELECT DATABASE();', 'DATABASE()'],
+    explanation:
+      'SELECT DATABASE(); displays the currently selected schema/database, while SHOW DATABASES; lists all databases and USE student_db; switches to one.',
+  },
+  {
+    id: 'datama-obj-q4',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'What is a View in SQL, and what is true about its security?',
+    hint: 'It is a saved SELECT query, not a standalone permission wall.',
+    choices: [
+      'A view is a saved SELECT statement that users can query like a table; it is not automatically a security boundary by itself because privileges must still be configured.',
+      'A view is a physical copy of a table that automatically blocks all database users from querying.',
+      'A view is a stored procedure that modifies rows using INSERT and DELETE.',
+      'A view is an index that speeds up sorting without storing any SQL query.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'A view is a saved SELECT statement that users can query like a table (e.g., CREATE VIEW vw_students AS SELECT ...). It can simplify complex joins and expose approved columns, but privileges must still be configured appropriately.',
+  },
+  {
+    id: 'datama-obj-q5',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'enumeration',
+    prompt: 'Enumerate the 3 advantages of using Views.',
+    hint: 'Limiting sensitive columns, reusing complex queries, and hiding table structure.',
+    items: [
+      { label: 'Security' },
+      { label: 'Simplicity' },
+      { label: 'Data Abstraction', aliases: ['Abstraction'] },
+    ],
+    requiredCount: 3,
+    explanation:
+      'Views provide Security (exposing limited columns), Simplicity (reusing complex queries), and Data Abstraction (hiding the underlying table structure).',
+  },
+  {
+    id: 'datama-obj-q6',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'Why should you avoid creating an Index on every column in a table?',
+    hint: 'Think about disk space and what happens when rows are added or edited.',
+    choices: [
+      'Indexes prevent SELECT queries from filtering rows.',
+      'Indexes only work on text columns and fail on primary keys.',
+      'Indexes delete duplicate rows automatically when data changes.',
+      'More storage is required, and INSERT and UPDATE operations become slower because indexes must be maintained.',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Indexes speed up searching, filtering, joining, and sorting, but they consume storage space and must be updated whenever data changes—making INSERT and UPDATE slower.',
+  },
+  {
+    id: 'datama-obj-q7',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'identification',
+    prompt: 'Which SQL command removes an index named idx_student_name from the students table?',
+    hint: '____ INDEX idx_student_name ON students;',
+    answers: ['DROP INDEX idx_student_name ON students;', 'DROP INDEX idx_student_name ON students', 'DROP INDEX'],
+    explanation:
+      'DROP INDEX idx_student_name ON students; removes the index. You can view existing indexes with SHOW INDEXES FROM students;.',
+  },
+  {
+    id: 'datama-obj-q8',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'How do Aliases and Synonyms differ, and which one does MySQL natively support?',
+    hint: 'Compare temporary query names with persistent alternate object names.',
+    choices: [
+      'A synonym is temporary inside a query, while an alias is permanent in MySQL.',
+      'An alias is a temporary name in a SQL statement (supported in MySQL), while a synonym is a persistent alternate object name (MySQL has no native CREATE SYNONYM statement).',
+      'MySQL supports CREATE SYNONYM natively, but does not allow column or table aliases.',
+      'Aliases and synonyms are identical and both are saved permanently in the schema.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'An alias is a temporary name assigned in a SQL statement for a column (using AS) or table. A synonym is a persistent alternate object name in DBMSs like Oracle; MySQL has aliases but no native CREATE SYNONYM statement.',
+  },
+  {
+    id: 'datama-obj-q9',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'identification',
+    prompt: 'In MySQL, which column keyword is commonly used to automatically generate sequential numeric primary key values?',
+    hint: 'Used in place of a standalone sequence object for generated keys.',
+    answers: ['AUTO_INCREMENT', 'AUTO INCREMENT'],
+    explanation:
+      'While a sequence generates numeric values independently, in MySQL AUTO_INCREMENT is used on a primary key column (e.g., StudentID INT AUTO_INCREMENT) to generate IDs automatically on insert.',
+  },
+  {
+    id: 'datama-obj-q10',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'enumeration',
+    prompt: 'Enumerate the 3 database events that can automatically fire a Trigger.',
+    hint: 'The three DML actions that change table rows.',
+    items: [
+      { label: 'INSERT' },
+      { label: 'UPDATE' },
+      { label: 'DELETE' },
+    ],
+    requiredCount: 3,
+    explanation:
+      'A trigger automatically executes when an INSERT, UPDATE, or DELETE event occurs on a table.',
+  },
+  {
+    id: 'datama-obj-q11',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'In an AFTER INSERT trigger on the students table, what does NEW.Name refer to?',
+    hint: 'It captures a value from the row that was just added.',
+    choices: [
+      'The Name value of the newly inserted row in the students table.',
+      'The name of the trigger itself.',
+      'The old Name value before a DELETE statement.',
+      'A new table created by the trigger.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Inside an INSERT trigger, NEW.Name accesses the Name column value of the newly inserted row so it can be logged or processed.',
+  },
+  {
+    id: 'datama-obj-q12',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'identification',
+    prompt: 'Which SQL keyword is used to execute a Stored Procedure such as GetStudents()?',
+    hint: '____ GetStudents();',
+    answers: ['CALL', 'CALL GetStudents()', 'CALL GetStudents();'],
+    explanation:
+      'Stored procedures are executed independently using the CALL statement, such as CALL GetStudents(); or CALL GetStudentByID(1);.',
+  },
+  {
+    id: 'datama-obj-q13',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'Why is DELIMITER $$ used when creating a Trigger, Function, or Stored Procedure in MySQL?',
+    hint: 'Think about the semicolons inside the BEGIN ... END block.',
+    choices: [
+      'To encrypt the SQL code inside the database.',
+      'To tell MySQL to run the procedure on every row automatically.',
+      'To temporarily change the statement terminator so semicolons inside BEGIN ... END do not end the CREATE statement early.',
+      'To convert a stored procedure into a view.',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Triggers, functions, and stored procedures contain semicolons inside their BEGIN ... END block. Changing the delimiter (e.g., DELIMITER $$ ... END$$ DELIMITER ;) prevents MySQL from stopping at the first inner semicolon.',
+  },
+  {
+    id: 'datama-obj-q14',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'multiple-choice',
+    prompt: 'What is the main difference between a Function and a Stored Procedure in MySQL?',
+    hint: 'Compare whether a return value is required and how each is run.',
+    choices: [
+      'A function cannot take parameters, while a stored procedure always requires parameters.',
+      'A function must return a single value and can be used inside queries (e.g., SELECT), while a stored procedure is called independently with CALL and its return value is optional.',
+      'A stored procedure must return a single value inside SELECT, while a function is called with CALL.',
+      'A function can only run on INSERT events, while a stored procedure can only run on DELETE events.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'A Function performs computations, must return a value, and is used inside queries (e.g., SELECT AddBonus(85);). A Stored Procedure performs database operations, is called independently (CALL), and may return none, one, or many results.',
+  },
+  {
+    id: 'datama-obj-q15',
+    subjectId: 'datama',
+    deckId: 'db-objects',
+    type: 'enumeration',
+    prompt: 'Enumerate the 4 reasons to use Stored Procedures.',
+    hint: 'Running tasks automatically, using code again, speed, and easier upkeep.',
+    items: [
+      { label: 'Automation' },
+      { label: 'Reusability' },
+      { label: 'Faster execution' },
+      { label: 'Improved maintenance', aliases: ['Maintenance'] },
+    ],
+    requiredCount: 4,
+    explanation:
+      'Stored procedures provide Automation, Reusability, Faster execution, and Improved maintenance.',
+  },
+
+  // =========================================================
+  // WEEK 5-6: TYPES OF JOINS (15 Questions)
+  // =========================================================
+  {
+    id: 'datama-join-q1',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'What is a SQL JOIN, and why do relational databases store data across separate tables?',
+    hint: 'Think about combining related columns while avoiding duplicate data.',
+    choices: [
+      'A JOIN deletes duplicate tables so all data stays in one table.',
+      'A JOIN creates a new database schema without any primary keys.',
+      'A JOIN combines rows from two or more tables based on a related column; data is stored in separate tables to reduce redundancy.',
+      'A JOIN automatically indexes every column in a database.',
+    ],
+    correctIndex: 2,
+    explanation:
+      'A JOIN combines rows from two or more tables based on a related column. Relational databases store data in separate tables to reduce redundancy, and joins bring that data together when querying.',
+  },
+  {
+    id: 'datama-join-q2',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'enumeration',
+    prompt: 'Enumerate the 6 types of joins covered in the Week 5–6 lesson.',
+    hint: 'Matching only, keep left, keep right, all combinations, table with itself, and 3+ tables.',
+    items: [
+      { label: 'INNER JOIN' },
+      { label: 'LEFT JOIN' },
+      { label: 'RIGHT JOIN' },
+      { label: 'CROSS JOIN' },
+      { label: 'SELF JOIN' },
+      { label: 'MULTI-TABLE JOIN', aliases: ['MULTI-TABLE INNER JOIN'] },
+    ],
+    requiredCount: 6,
+    explanation:
+      'The 6 join types covered are INNER JOIN, LEFT JOIN, RIGHT JOIN, CROSS JOIN, SELF JOIN, and MULTI-TABLE JOIN.',
+  },
+  {
+    id: 'datama-join-q3',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'identification',
+    prompt: 'Which join type returns only the matching records from both tables?',
+    hint: 'Rows without a match in the other table are excluded.',
+    answers: ['INNER JOIN'],
+    explanation:
+      'INNER JOIN returns only matching records from both tables based on the ON condition.',
+  },
+  {
+    id: 'datama-join-q4',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'Customers has John (1), Anne (2), and Mark (3), while Orders only has orders for CustomerID 1 and 2. What happens to Mark in Customers LEFT JOIN Orders?',
+    hint: 'LEFT JOIN keeps every row from the left table (Customers).',
+    choices: [
+      'Mark is included in the output with NULL for OrderID.',
+      'Mark is excluded from the output because he has no orders.',
+      'Mark is paired with every order in the Orders table.',
+      'MySQL throws an error because Mark has no matching OrderID.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'LEFT JOIN returns all records from the left table (Customers) and matching records from the right table (Orders). Because Mark has no order, Mark still appears with NULL for OrderID.',
+  },
+  {
+    id: 'datama-join-q5',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'identification',
+    prompt: 'Which join type returns all records from the right table and only the matching records from the left table?',
+    hint: 'The mirror image of LEFT JOIN.',
+    answers: ['RIGHT JOIN'],
+    explanation:
+      'RIGHT JOIN returns all records from the right table and matching records from the left table (unmatched left-table columns appear as NULL).',
+  },
+  {
+    id: 'datama-join-q6',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'In a LEFT JOIN or RIGHT JOIN, what value fills the columns of a table when a row has no match?',
+    hint: 'SQL uses a special marker for missing/unknown values.',
+    choices: [
+      '0',
+      'An empty string ""',
+      'FALSE',
+      'NULL',
+    ],
+    correctIndex: 3,
+    explanation:
+      'When a row from the preserved table has no matching row in the other table, the unmatched columns from the other table are filled with NULL.',
+  },
+  {
+    id: 'datama-join-q7',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'identification',
+    prompt: 'Which join type returns every possible combination of rows from two tables?',
+    hint: 'It does not use an ON condition.',
+    answers: ['CROSS JOIN'],
+    explanation:
+      'CROSS JOIN returns every possible combination of rows (the Cartesian product) from the two tables, such as pairing every color with every size.',
+  },
+  {
+    id: 'datama-join-q8',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'If Colors has 2 rows (Red, Blue) and Sizes has 2 rows (Small, Large), how many rows does SELECT * FROM Colors CROSS JOIN Sizes; return?',
+    hint: 'Every color is paired with every size (2 x 2).',
+    choices: [
+      '2 rows',
+      '4 rows',
+      '0 rows',
+      '8 rows',
+    ],
+    correctIndex: 1,
+    explanation:
+      'CROSS JOIN returns all combinations: Red-Small, Red-Large, Blue-Small, and Blue-Large (2 x 2 = 4 rows).',
+  },
+  {
+    id: 'datama-join-q9',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'identification',
+    prompt: 'Which join type joins a table with itself, such as matching employees to their managers in the same Employees table?',
+    hint: 'A table referencing its own rows.',
+    answers: ['SELF JOIN'],
+    explanation:
+      'A SELF JOIN joins a table with itself using two different table aliases (e.g., Employees e and Employees m).',
+  },
+  {
+    id: 'datama-join-q10',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'In SELECT e.EmployeeName AS Employee, m.EmployeeName AS Manager FROM Employees e LEFT JOIN Employees m ON e.ManagerID = m.EmployeeID;, why are aliases e and m needed?',
+    hint: 'Both sides of the join come from the exact same table name.',
+    choices: [
+      'To distinguish the employee copy of the table from the manager copy in the same query.',
+      'Because MySQL does not allow column names longer than 5 characters.',
+      'To permanently rename the Employees table in the database.',
+      'To turn the query into a CROSS JOIN automatically.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'When a table joins with itself (SELF JOIN), table aliases like e and m let SQL tell the two instances of Employees apart.',
+  },
+  {
+    id: 'datama-join-q11',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'In the Employees self-join (where Alice has ManagerID = NULL, and Bob and Carl have ManagerID = 1), why is LEFT JOIN used instead of INNER JOIN?',
+    hint: 'Think about what happens to Alice if INNER JOIN checks e.ManagerID = m.EmployeeID.',
+    choices: [
+      'INNER JOIN would duplicate Alice three times.',
+      'LEFT JOIN is the only join that works with table aliases.',
+      'LEFT JOIN keeps Alice in the result with Manager = NULL, whereas INNER JOIN would omit Alice.',
+      'INNER JOIN cannot compare numeric ID columns.',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Alice has ManagerID = NULL, so there is no matching m.EmployeeID. Using LEFT JOIN keeps Alice in the output with Manager = NULL instead of dropping her.',
+  },
+  {
+    id: 'datama-join-q12',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'Which query correctly joins Students, Enrollments, and Courses to display each student\'s name and enrolled course name?',
+    hint: 'Enrollments links Students (via StudentID) to Courses (via CourseID).',
+    choices: [
+      'SELECT Students.StudentName, Courses.CourseName FROM Students CROSS JOIN Courses;',
+      'SELECT Students.StudentName, Courses.CourseName FROM Students INNER JOIN Courses ON Students.StudentID = Courses.CourseID;',
+      'SELECT Students.StudentName, Courses.CourseName FROM Students INNER JOIN Enrollments ON Students.StudentName = Enrollments.CourseID;',
+      'SELECT Students.StudentName, Courses.CourseName FROM Students INNER JOIN Enrollments ON Students.StudentID = Enrollments.StudentID INNER JOIN Courses ON Enrollments.CourseID = Courses.CourseID;',
+    ],
+    correctIndex: 3,
+    explanation:
+      'A multi-table INNER JOIN chains ON conditions through the linking table: Students -> Enrollments (on StudentID) -> Courses (on CourseID).',
+  },
+  {
+    id: 'datama-join-q13',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'identification',
+    prompt: 'Which join approach combines data from three or more related tables (such as Customers, Orders, OrderDetails, and Products)?',
+    hint: 'Multi-_____ join.',
+    answers: ['MULTI-TABLE JOIN', 'MULTI-TABLE INNER JOIN', 'Multi-table join'],
+    explanation:
+      'A MULTI-TABLE JOIN (or Multi-Table INNER JOIN) chains multiple JOIN clauses to combine data distributed across three or more related tables.',
+  },
+  {
+    id: 'datama-join-q14',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'Scenario: You need to show all customers, including those without orders. Which join should you use?',
+    hint: 'Keep every row from Customers even when Orders has no match.',
+    choices: [
+      'LEFT JOIN',
+      'INNER JOIN',
+      'CROSS JOIN',
+      'SELF JOIN',
+    ],
+    correctIndex: 0,
+    explanation:
+      'LEFT JOIN (with Customers on the left) returns all customers, including those without any matching rows in Orders.',
+  },
+  {
+    id: 'datama-join-q15',
+    subjectId: 'datama',
+    deckId: 'sql-joins',
+    type: 'multiple-choice',
+    prompt: 'Scenario: You need to list all possible product and color combinations. Which join should you use?',
+    hint: 'Every product paired with every color.',
+    choices: [
+      'CROSS JOIN',
+      'INNER JOIN',
+      'LEFT JOIN',
+      'SELF JOIN',
+    ],
+    correctIndex: 0,
+    explanation:
+      'CROSS JOIN produces every possible combination of rows from the Products and Colors tables.',
+  },
 ];
 
 export const DATAMA_SUBJECT: SubjectMeta = {
@@ -553,7 +1023,7 @@ export const DATAMA_SUBJECT: SubjectMeta = {
   name: 'Database Management (DATAMA2)',
   shortName: 'DATAMA',
   description:
-    'Week 1–2 (Review on ERD: entities, attributes, relationships, cardinalities, and notations) and Week 3 (SQL Statements: DDL, DML, and DCL commands, data types, constraints, and privileges)',
+    'Week 1–2 (Review on ERD), Week 3 (SQL Statements: DDL, DML, DCL), Week 4 (Database Objects, Functions & Stored Procedures), and Week 5–6 (Types of Joins)',
   decks: DECKS,
   questions: DATAMA_QUESTIONS,
 };
